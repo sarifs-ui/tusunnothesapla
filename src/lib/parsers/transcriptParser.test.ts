@@ -230,4 +230,117 @@ describe("transcriptParser", () => {
     expect(parsed.unparsedLines).toHaveLength(1);
     expect(JSON.stringify(parsed)).not.toContain("99999999999");
   });
+
+  it("Format A (e-Devlet): yıldızlı ayrı token, Erasmus kodu/eşdeğerlik, boş dönem ve dipnot satırlarını doğru işler", () => {
+    const pages: ExtractedPage[] = [
+      {
+        pageNumber: 1,
+        width: 595,
+        height: 842,
+        icons: [],
+        items: [
+          tok("Yükseköğretim", 200, 20),
+          tok("Kurulu", 260, 20),
+          tok("Not", 300, 20),
+          tok("Döküm", 320, 20),
+          tok("Belgesi", 350, 20),
+          // "Akademik Yılı" olmadan dönem başlığı + sütun başlığı aynı satırda
+          tok("2024-2025", 20, 120),
+          tok("Güz", 65, 120),
+          tok("Dönemi", 85, 120),
+          tok("Dersin", 265, 120),
+          tok("Statüsü", 290, 120),
+          tok("Öğretim", 321, 120),
+          tok("Dili", 352, 120),
+          tok("AKTS", 444, 120),
+          tok("Not", 478, 120),
+          tok("Puan", 502, 120),
+          tok("Açıklama", 532, 120),
+          // Yıldız ayrı token olarak gelen ders
+          tok("*", 20, 140),
+          tok("ODGS0001", 28, 140),
+          tok("ÖRNEK", 75, 140),
+          tok("SANAT", 105, 140),
+          tok("S", 288, 140),
+          tok("Tr", 339, 140),
+          tok("1", 376, 140),
+          tok("0", 401, 140),
+          tok("1", 426, 140),
+          tok("1", 454, 140),
+          tok("G", 481, 140),
+          tok("0", 508, 140),
+          tok("G", 536, 140),
+          // 1 harf + 4 rakam Erasmus kodu
+          tok("X0054", 25, 155),
+          tok("SAMPLE", 75, 155),
+          tok("CELL", 110, 155),
+          tok("[E]", 135, 155),
+          tok("Z", 288, 155),
+          tok("İng.", 339, 155),
+          tok("3", 376, 155),
+          tok("0", 401, 155),
+          tok("3", 426, 155),
+          tok("6", 454, 155),
+          tok("BB", 481, 155),
+          tok("9", 508, 155),
+          tok("TKR", 536, 155),
+          // Eşdeğerlik alt tablosu
+          tok("SAMPLE", 25, 175),
+          tok("UNIVERSITY", 65, 175),
+          tok("Ders", 25, 190),
+          tok("Kodu", 50, 190),
+          tok("Ders", 80, 190),
+          tok("Adı", 105, 190),
+          tok("Kredi", 200, 190),
+          tok("AKTS", 240, 190),
+          tok("Not", 280, 190),
+          tok("Eşdeğer", 320, 190),
+          tok("X0054", 25, 205),
+          tok("SAMPLE", 75, 205),
+          tok("CELL", 110, 205),
+          tok("3.0", 200, 205),
+          tok("6.0", 240, 205),
+          tok("BB", 280, 205),
+          tok("FAKE2095", 320, 205),
+          // Dönem özeti
+          tok("DNO:3.00", 29, 225),
+          tok("GNO:3.00", 94, 225),
+          tok("TUK:3", 265, 225),
+          tok("TAKTS:7", 324, 225),
+          // Boş gelecek dönem (TUK:0 TAKTS:0 önceki toplamı ezmemeli)
+          tok("2026-2027", 20, 250),
+          tok("Bahar", 65, 250),
+          tok("Dönemi", 95, 250),
+          tok("Bu", 25, 265),
+          tok("dönem", 40, 265),
+          tok("ders", 70, 265),
+          tok("almamıştır.", 95, 265),
+          tok("DNO:0.00", 29, 280),
+          tok("GNO:3.00", 94, 280),
+          tok("TUK:0", 265, 280),
+          tok("TAKTS:0", 324, 280),
+          // Sayfa dipnotu
+          tok("mobile", 25, 310),
+          tok("applications", 60, 310),
+          tok("\"CoHE", 120, 310),
+          tok("Mobile", 150, 310),
+          tok("Application\".", 185, 310),
+          tok("1", 250, 310),
+          tok("/", 260, 310),
+          tok("3", 270, 310),
+        ],
+      },
+    ];
+
+    const parsed = parseTranscriptPages(pages);
+    expect(parsed.unparsedLines).toHaveLength(0);
+    expect(parsed.courses).toHaveLength(2);
+    expect(parsed.courses[0].normalizedCode).toBe("ODGS0001");
+    expect(parsed.courses[0].excludedFromGpa).toBe(true);
+    expect(parsed.courses[1].code).toBe("X0054");
+    expect(parsed.courses[1].normalizedCode).toBe("FAKE2095");
+    expect(parsed.courses[1].language).toBe("EN");
+    expect(parsed.metadata.reportedSummary.totalUk).toBe(3);
+    expect(parsed.metadata.reportedSummary.totalEcts).toBe(7);
+  });
 });

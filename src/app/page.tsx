@@ -32,6 +32,20 @@ import {
 import type { CurriculumData } from "@/types/curriculum";
 import type { CourseRecord, CreditMode, EntryCohort, TranscriptData } from "@/types/transcript";
 import type { CourseManualOverride, PlannedCourseEntry } from "@/types/simulation";
+import {
+  DEFAULT_THEME,
+  getThemeCopy,
+  isAppTheme,
+  type AppTheme,
+} from "@/lib/theme/themes";
+
+function applyThemeClasses(theme: AppTheme) {
+  if (typeof document === "undefined") return;
+  const root = document.documentElement;
+  root.classList.toggle("dark", theme === "dark" || theme === "pure_testo");
+  root.classList.toggle("theme-pink-slay", theme === "pink_slay");
+  root.classList.toggle("theme-pure-testo", theme === "pure_testo");
+}
 
 const OFFICIAL_MBG_CURRICULUM = officialMbgJson as unknown as CurriculumData;
 const DEMO_CURRICULUM = demoMbgJson as unknown as CurriculumData;
@@ -63,7 +77,7 @@ function buildInitialPlannedFromTranscript(transcript: TranscriptData): PlannedC
 }
 
 export default function HomePage() {
-  const [dark, setDark] = useState(false);
+  const [theme, setTheme] = useState<AppTheme>(DEFAULT_THEME);
   const [transcript, setTranscript] = useState<TranscriptData | null>(null);
   const [realCurriculum, setRealCurriculum] = useState<CurriculumData>(OFFICIAL_MBG_CURRICULUM);
   const [isLoading, setIsLoading] = useState(false);
@@ -78,16 +92,12 @@ export default function HomePage() {
   const [plannedCourses, setPlannedCourses] = useState<PlannedCourseEntry[]>([]);
   const [hydrated, setHydrated] = useState(false);
 
-  // İlk yüklemede tema ve localStorage geri yükle
+  // İlk yüklemede tema (varsayılan koyu/siyah mod) ve localStorage geri yükle
   useEffect(() => {
-    const prefersDark =
-      typeof window !== "undefined" &&
-      window.matchMedia &&
-      window.matchMedia("(prefers-color-scheme: dark)").matches;
     const savedTheme = typeof window !== "undefined" ? window.localStorage.getItem("iu_theme") : null;
-    const initialDark = savedTheme ? savedTheme === "dark" : prefersDark;
-    setDark(initialDark);
-    document.documentElement.classList.toggle("dark", initialDark);
+    const initialTheme: AppTheme = isAppTheme(savedTheme) ? savedTheme : DEFAULT_THEME;
+    setTheme(initialTheme);
+    applyThemeClasses(initialTheme);
 
     const saved = loadPersistedState();
     if (saved) {
@@ -105,14 +115,15 @@ export default function HomePage() {
     setHydrated(true);
   }, []);
 
-  const toggleTheme = () => {
-    setDark((prev) => {
-      const next = !prev;
-      document.documentElement.classList.toggle("dark", next);
-      window.localStorage.setItem("iu_theme", next ? "dark" : "light");
-      return next;
-    });
+  const handleChangeTheme = (next: AppTheme) => {
+    setTheme(next);
+    applyThemeClasses(next);
+    if (typeof window !== "undefined") {
+      window.localStorage.setItem("iu_theme", next);
+    }
   };
+
+  const copy = useMemo(() => getThemeCopy(theme), [theme]);
 
   // Yalnızca gerçek modda kullanıcı düzenlemelerini tarayıcıda sakla (PII yok)
   useEffect(() => {
@@ -302,8 +313,9 @@ export default function HomePage() {
         onDemoClick={handleDemoClick}
         isLoading={isLoading}
         error={error}
-        dark={dark}
-        onToggleTheme={toggleTheme}
+        theme={theme}
+        onChangeTheme={handleChangeTheme}
+        copy={copy}
       />
     );
   }
@@ -325,8 +337,9 @@ export default function HomePage() {
           setError(null);
           setImportError(null);
         }}
-        dark={dark}
-        onToggleTheme={toggleTheme}
+        theme={theme}
+        onChangeTheme={handleChangeTheme}
+        copy={copy}
       />
 
       <SummaryStrip
@@ -336,6 +349,7 @@ export default function HomePage() {
         prepCourseCount={transcript.prepCourseCount}
         prepEctsExcluded={prepEctsExcluded}
         isDemo={transcript.isDemo}
+        copy={copy}
       />
 
       <ParseWarningsBanner
@@ -350,19 +364,19 @@ export default function HomePage() {
               value="english"
               className="border-b-2 border-transparent pb-3 text-sm font-medium text-[var(--text-muted)] hover:text-[var(--text)] data-[state=active]:border-[var(--accent)] data-[state=active]:text-[var(--text)]"
             >
-              İngilizce
+              {copy.tabs.english}
             </Tabs.Trigger>
             <Tabs.Trigger
               value="grades"
               className="border-b-2 border-transparent pb-3 text-sm font-medium text-[var(--text-muted)] hover:text-[var(--text)] data-[state=active]:border-[var(--accent)] data-[state=active]:text-[var(--text)]"
             >
-              Notlar ve AGNO
+              {copy.tabs.grades}
             </Tabs.Trigger>
             <Tabs.Trigger
               value="target"
               className="border-b-2 border-transparent pb-3 text-sm font-medium text-[var(--text-muted)] hover:text-[var(--text)] data-[state=active]:border-[var(--accent)] data-[state=active]:text-[var(--text)]"
             >
-              Hedef
+              {copy.tabs.target}
             </Tabs.Trigger>
           </Tabs.List>
 
@@ -379,6 +393,7 @@ export default function HomePage() {
               onChangeEntryCohort={setEntryCohort}
               onUpdateCourseOverride={handleUpdateOverride}
               defaultNextSemester={defaultNextSemester}
+              copy={copy}
             />
           </Tabs.Content>
 
@@ -392,6 +407,7 @@ export default function HomePage() {
               onClearAll={handleClearAllGrades}
               creditMode={creditMode}
               englishOptions={englishOptions}
+              copy={copy}
             />
           </Tabs.Content>
 
@@ -402,6 +418,7 @@ export default function HomePage() {
               selectedPlannedWeight={selectedPlannedWeight}
               selectedPlannedEcts={selectedPlannedEcts}
               creditMode={creditMode}
+              copy={copy}
             />
           </Tabs.Content>
         </Tabs.Root>

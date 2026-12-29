@@ -5,6 +5,7 @@ import { formatTrCompact, formatTrNumber, round2 } from "@/lib/constants/iuRules
 import type { GpaSummary } from "@/lib/calculators/gpaCalculator";
 import type { EnglishRatioResult } from "@/lib/calculators/englishRatioCalculator";
 import type { ReportedSummary } from "@/types/transcript";
+import type { ThemeCopy } from "@/lib/theme/themes";
 
 interface SummaryStripProps {
   gpaSummary: GpaSummary;
@@ -13,6 +14,7 @@ interface SummaryStripProps {
   prepCourseCount: number;
   prepEctsExcluded: number;
   isDemo: boolean;
+  copy: ThemeCopy;
 }
 
 export function SummaryStrip({
@@ -22,6 +24,7 @@ export function SummaryStrip({
   prepCourseCount,
   prepEctsExcluded,
   isDemo,
+  copy,
 }: SummaryStripProps) {
   const gpaDiff = reported.gpa !== null ? round2(gpaSummary.gpa - reported.gpa) : null;
   const ukDiff =
@@ -46,19 +49,19 @@ export function SummaryStrip({
         <div className="grid grid-cols-2 gap-x-6 gap-y-7 lg:grid-cols-4">
           <div className="space-y-1">
             <div className="text-xs font-medium text-[var(--text-muted)]">
-              AGNO ({gpaSummary.creditMode})
+              {copy.summary.agnoLabel(gpaSummary.creditMode)}
             </div>
             <div className="text-3xl font-semibold tracking-tight tabular-nums text-[var(--text)] sm:text-4xl">
               {formatTrNumber(gpaSummary.gpa)}
             </div>
             <div className="text-xs tabular-nums text-[var(--text-muted)]">
-              Toplam {formatTrCompact(gpaSummary.totalUk)} UK
+              {copy.summary.totalUkText(formatTrCompact(gpaSummary.totalUk))}
             </div>
           </div>
 
           <div className="space-y-1">
             <div className="text-xs font-medium text-[var(--text-muted)]">
-              Tamamlanan AKTS
+              {copy.summary.completedEctsLabel}
             </div>
             <div className="text-3xl font-semibold tracking-tight tabular-nums text-[var(--text)] sm:text-4xl">
               {formatTrCompact(gpaSummary.completedEcts)}
@@ -68,14 +71,14 @@ export function SummaryStrip({
             </div>
             <div className="text-xs tabular-nums text-[var(--text-muted)]">
               {remainingTotalEcts > 0
-                ? `Mezuniyete ${formatTrCompact(remainingTotalEcts)} AKTS`
-                : "Mezuniyet AKTS tamamlandı"}
+                ? copy.summary.gradRemaining(formatTrCompact(remainingTotalEcts))
+                : copy.summary.gradDone}
             </div>
           </div>
 
           <div className="space-y-1">
             <div className="text-xs font-medium text-[var(--text-muted)]">
-              Alınan AKTS İngilizce Oranı
+              {copy.summary.takenRatioLabel}
             </div>
             <div
               className={`text-3xl font-semibold tracking-tight tabular-nums sm:text-4xl ${
@@ -85,13 +88,16 @@ export function SummaryStrip({
               %{formatTrNumber(englishResult.englishEctsRatio)}
             </div>
             <div className="text-xs tabular-nums text-[var(--text-muted)]">
-              {formatTrCompact(englishResult.englishEcts)} / {formatTrCompact(englishResult.totalEcts)} alınan AKTS
+              {copy.summary.takenRatioSub(
+                formatTrCompact(englishResult.englishEcts),
+                formatTrCompact(englishResult.totalEcts),
+              )}
             </div>
           </div>
 
           <div className="space-y-1">
             <div className="text-xs font-medium text-[var(--text-muted)]">
-              İngilizce Mezuniyet Hedefi
+              {copy.summary.targetEnglishLabel}
             </div>
             <div
               className={`text-3xl font-semibold tracking-tight tabular-nums sm:text-4xl ${
@@ -105,8 +111,8 @@ export function SummaryStrip({
             </div>
             <div className="text-xs tabular-nums text-[var(--text-muted)]">
               {englishResult.meetsTarget
-                ? "Hedef sağlandı"
-                : `${formatTrCompact(englishResult.remainingEnglishEcts)} AKTS eksik`}
+                ? copy.summary.targetMet
+                : copy.summary.targetMissing(formatTrCompact(englishResult.remainingEnglishEcts))}
             </div>
           </div>
         </div>

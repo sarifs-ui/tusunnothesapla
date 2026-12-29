@@ -1,8 +1,13 @@
 "use client";
 
 import React, { useRef } from "react";
-import { Moon, Sun, Upload, RotateCcw } from "lucide-react";
+import { Upload, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import {
+  THEME_OPTIONS,
+  type AppTheme,
+  type ThemeCopy,
+} from "@/lib/theme/themes";
 import type { CurriculumData } from "@/types/curriculum";
 import type { CreditMode } from "@/types/transcript";
 
@@ -15,8 +20,9 @@ interface HeaderBarProps {
   onImportCurriculum: (file: File) => void;
   importError: string | null;
   onResetFile: () => void;
-  dark: boolean;
-  onToggleTheme: () => void;
+  theme: AppTheme;
+  onChangeTheme: (theme: AppTheme) => void;
+  copy: ThemeCopy;
 }
 
 export function HeaderBar({
@@ -28,8 +34,9 @@ export function HeaderBar({
   onImportCurriculum,
   importError,
   onResetFile,
-  dark,
-  onToggleTheme,
+  theme,
+  onChangeTheme,
+  copy,
 }: HeaderBarProps) {
   const importRef = useRef<HTMLInputElement>(null);
 
@@ -39,7 +46,7 @@ export function HeaderBar({
         <div className="min-w-0 space-y-1">
           <div className="flex flex-wrap items-center gap-2.5">
             <h1 className="text-xl font-semibold tracking-tight text-[var(--text)] sm:text-2xl">
-              İÜ Transkript Hesaplayıcı
+              {copy.appTitle}
             </h1>
             {isDemo && (
               <span className="rounded border border-[var(--warn)] bg-[var(--warn-subtle)] px-2 py-0.5 text-xs font-medium text-[var(--warn)]">
@@ -97,18 +104,21 @@ export function HeaderBar({
 
           <Button variant="outline" size="sm" onClick={onResetFile}>
             <RotateCcw className="h-3.5 w-3.5" />
-            <span>Yeni PDF</span>
+            <span>{copy.newPdfButton}</span>
           </Button>
 
-          <Button
-            variant="outline"
-            size="icon"
-            className="h-8 w-8"
-            onClick={onToggleTheme}
-            aria-label={dark ? "Açık temaya geç" : "Koyu temaya geç"}
+          <select
+            aria-label="Tema seç"
+            value={theme}
+            onChange={(e) => onChangeTheme(e.target.value as AppTheme)}
+            className="h-8 rounded border border-[var(--border)] bg-[var(--surface)] px-2 text-xs text-[var(--text)] focus:border-[var(--accent)] focus:outline-none"
           >
-            {dark ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
-          </Button>
+            {THEME_OPTIONS.map((opt) => (
+              <option key={opt.id} value={opt.id}>
+                {opt.label}
+              </option>
+            ))}
+          </select>
         </div>
       </div>
 

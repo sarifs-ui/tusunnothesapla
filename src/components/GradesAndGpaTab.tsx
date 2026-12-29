@@ -22,6 +22,7 @@ import {
 import type { CurriculumCourse, CurriculumData } from "@/types/curriculum";
 import type { CourseLanguage, CourseRecord, CreditMode, GradeLetter } from "@/types/transcript";
 import type { GradeComponent, GradingSystem, PlannedCourseEntry } from "@/types/simulation";
+import type { ThemeCopy } from "@/lib/theme/themes";
 import { toSafeArray } from "@/lib/utils";
 
 interface GradesAndGpaTabProps {
@@ -33,6 +34,7 @@ interface GradesAndGpaTabProps {
   onClearAll: () => void;
   creditMode: CreditMode;
   englishOptions: EnglishRatioOptions;
+  copy: ThemeCopy;
 }
 
 export function GradesAndGpaTab({
@@ -44,6 +46,7 @@ export function GradesAndGpaTab({
   onClearAll,
   creditMode,
   englishOptions,
+  copy,
 }: GradesAndGpaTabProps) {
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
@@ -202,7 +205,7 @@ export function GradesAndGpaTab({
       {/* Canlı sonuç şeridi + İngilizce projeksiyonu */}
       <div className="grid gap-6 rounded border border-[var(--border)] bg-[var(--surface)] p-5 sm:grid-cols-3">
         <div className="space-y-1">
-          <div className="text-xs text-[var(--text-muted)]">Dönem Ortalaması (ANO)</div>
+          <div className="text-xs text-[var(--text-muted)]">{copy.gradesTab.termAnoLabel}</div>
           <div className="text-2xl font-semibold tabular-nums text-[var(--text)]">
             {simResult.termWeight > 0 ? formatTrNumber(simResult.termAno) : "—"}
           </div>
@@ -212,7 +215,7 @@ export function GradesAndGpaTab({
         </div>
 
         <div className="space-y-1">
-          <div className="text-xs text-[var(--text-muted)]">Tahmini Yeni AGNO</div>
+          <div className="text-xs text-[var(--text-muted)]">{copy.gradesTab.projectedAgnoLabel}</div>
           <div className="flex items-baseline gap-2 text-2xl font-semibold tabular-nums text-[var(--text)]">
             <span>{formatTrNumber(simResult.projected.gpa)}</span>
             {simResult.termWeight > 0 && (
@@ -235,7 +238,7 @@ export function GradesAndGpaTab({
         </div>
 
         <div className="space-y-1">
-          <div className="text-xs text-[var(--text-muted)]">Dönem Sonu İngilizce Projeksiyonu</div>
+          <div className="text-xs text-[var(--text-muted)]">{copy.gradesTab.engProjectionLabel}</div>
           <div className="text-lg font-semibold tabular-nums text-[var(--text)]">
             %{formatTrNumber(engProj.current.englishEctsRatio)} → %
             {formatTrNumber(engProj.projected.englishEctsRatio)}
@@ -377,7 +380,7 @@ export function GradesAndGpaTab({
       {/* Ortak dönem ders listesi */}
       <div className="space-y-2">
         <h2 className="text-sm font-semibold text-[var(--text)]">
-          Dönem Dersleri ve Not Girişi ({plannedCourses.length})
+          {copy.gradesTab.coursesTitle(plannedCourses.length)}
         </h2>
 
         {plannedCourses.length === 0 ? (
@@ -629,7 +632,7 @@ export function GradesAndGpaTab({
       {/* Hızlı senaryo tablosu */}
       {plannedCourses.length > 0 && (
         <section className="space-y-2">
-          <h2 className="text-sm font-semibold text-[var(--text)]">Hızlı Senaryo Tablosu</h2>
+          <h2 className="text-sm font-semibold text-[var(--text)]">{copy.gradesTab.scenariosTitle}</h2>
           <div className="overflow-x-auto rounded border border-[var(--border)] bg-[var(--surface)]">
             <table className="w-full text-left text-xs">
               <thead className="border-b border-[var(--border)] bg-[var(--surface-muted)] text-[var(--text-muted)]">
@@ -668,7 +671,7 @@ export function GradesAndGpaTab({
       {/* Biten dönemler tablosu */}
       {termAverages.length > 0 && (
         <section className="space-y-2">
-          <h2 className="text-sm font-semibold text-[var(--text)]">Biten Dönemler</h2>
+          <h2 className="text-sm font-semibold text-[var(--text)]">{copy.gradesTab.completedTermsTitle}</h2>
           <div className="overflow-x-auto rounded border border-[var(--border)] bg-[var(--surface)]">
             <table className="w-full min-w-[420px] text-left text-xs">
               <thead className="border-b border-[var(--border)] bg-[var(--surface-muted)] text-[var(--text-muted)]">

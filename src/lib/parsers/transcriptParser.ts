@@ -36,7 +36,7 @@ const VALID_GRADES = new Set<string>([
   "MF",
 ]);
 
-const COURSE_CODE_RE = /^\*?[A-ZÇĞİÖŞÜ]{2,8}\d{1,5}[A-Z0-9]?$/;
+const COURSE_CODE_RE = /^\*?(?:[A-ZÇĞİÖŞÜ]{2,8}\d{1,5}|[A-ZÇĞİÖŞÜ]\d{3,5})[A-Z0-9]?$/;
 const PII_LINE_RE =
   /(T\.?\s*C\.?\s*Kimlik|Kimlik\s*No|Öğrenci\s*No|Öğrenci\s*Numarası|Student\s*ID|Adı\s*\(|Soyadı\s*\(|^Adı\s*:|^Soyadı\s*:|Baba\s*Adı|Anne\s*Adı|Doğum\s*Tarihi|Date\s*of\s*Birth)/i;
 
@@ -200,6 +200,7 @@ function parseEdevletTranscript(
   const termsSet = new Set<string>();
   let currentTerm = "";
   let inLegend = false;
+  let inEquivTable = false;
   let prepCourseCount = 0;
   let bounds: EdevletColumnBounds | null = null;
   let lastCourse: CourseRecord | null = null;
@@ -259,10 +260,18 @@ function parseEdevletTranscript(
         metadata.reportedSummary.gpa = parseNum(gnoHeaderMatch[1]);
       }
 
-      // Akademik yıl / dönem başlığı
-      const termHeaderMatch = text.match(/(\d{4}\s*-\s*\d{4}\s+Akademik\s+Yılı(?:\s+(?:Güz|Bahar|Yaz)\s+Dönemi)?)/i);
+      // Akademik yıl / dönem başlığı (hem "Akademik Yılı" içeren hem de "2024-2025 Güz Dönemi" biçimi)
+      const termHeaderMatch = text.match(
+        /(\d{4}\s*-\s*\d{4}\s+(?:Akademik\s+Yılı(?:\s+(?:Güz|Bahar|Yaz)\s+Dönemi)?|(?:Güz|Bahar|Yaz)\s+Dönemi))/i,
+      );
       if (termHeaderMatch) {
-        currentTerm = termHeaderMatch[1].replace(/\s*Akademik\s+Yılı\s*/i, " / ").replace(/\s+/g, " ").trim();
+        inEquivTable = false;
+        currentTerm = termHeaderMatch[1]
+          .replace(/\s*Akademik\s+Yılı\s*/i, " / ")
+          .replace(/\s+Dönemi\s*$/i, "")
+          .replace(/(\d{4}\s*-\s*\d{4})\s+(Güz|Bahar|Yaz)/i, "$1 / $2")
+          .replace(/\s+/g, " ")
+          .trim();
         if (!/Güz|Bahar|Yaz/i.test(currentTerm) && /Güz|Bahar|Yaz/i.test(text)) {
           const tt = text.match(/(Güz|Bahar|Yaz)/i)?.[1];
           if (tt) currentTerm = `${currentTerm} ${tt}`;
@@ -282,16 +291,38 @@ function parseEdevletTranscript(
         continue;
       }
 
+      // Erasmus / değişim eşdeğerlik alt tablosu başlığı ("Ders Kodu Ders Adı Kredi AKTS Not Eşdeğer")
+      if (/Ders\s+Kodu/i.test(text) && /Eşdeğer/i.test(text)) {
+        inEquivTable = true;
+        lastCourse = null;
+        continue;
+      }
+
+      // Eşdeğerlik tablosunun hemen üstündeki üniversite adı satırını atla (örn. "HAMBURG UNIVERSITY")
+      const nextLineText = li + 1 < lines.length ? lineText(lines[li + 1]) : "";
+      if (/Ders\s+Kodu/i.test(nextLineText) && /Eşdeğer/i.test(nextLineText)) {
+        inEquivTable = true;
+        lastCourse = null;
+        continue;
+      }
+
       // Dönem sonu özet satırı
       const summaryMatch = text.match(/DNO:\s*([\d.,]+).*GNO:\s*([\d.,]+).*TUK:\s*([\d.,]+).*TAKTS:\s*([\d.,]+)/i);
       if (summaryMatch) {
+        inEquivTable = false;
         const gno = parseNum(summaryMatch[2]);
         const tuk = parseNum(summaryMatch[3]);
         const takts = parseNum(summaryMatch[4]);
-        // Hazırlık döneminden sonraki (TUK > 0 veya en son) özeti kaydet
-        if (gno !== null) metadata.reportedSummary.gpa = gno;
-        if (tuk !== null) metadata.reportedSummary.totalUk = tuk;
-        if (takts !== null) metadata.reportedSummary.totalEcts = takts;
+        // Boş/gelecek dönemdeki 0 değerleri önceki geçerli toplamları ezmesin
+        if (gno !== null && (gno > 0 || metadata.reportedSummary.gpa === null)) {
+          metadata.reportedSummary.gpa = gno;
+        }
+        if (tuk !== null && (tuk > 0 || metadata.reportedSummary.totalUk === null)) {
+          metadata.reportedSummary.totalUk = tuk;
+        }
+        if (takts !== null && (takts > 0 || metadata.reportedSummary.totalEcts === null)) {
+          metadata.reportedSummary.totalEcts = takts;
+        }
         lastCourse = null;
         continue;
       }
@@ -299,10 +330,10 @@ function parseEdevletTranscript(
       // Dönem başlamadan önceki başlık/sayfa meta satırlarını atla
       if (!currentTerm) continue;
       if (
-        /^(Sayfa|Page|\d+\s*\/\s*\d+|Yükseköğretim|Not\s+Döküm|AKADEMİK\s+TRANSKRİPT|Öğretim\s+Dili|Eğitim\s+ve\s+Öğretim|Program\s+Türü|Akademik\s+Derece|Öğrenim\s+Durumu|Pasif|Aktif|\(.*\)$|Tarih|Belge|Bu\s+belgenin|Doğrulama|Barkod|Karekod|Hazırlık\s+Sınıfı|okutularak\s+kontrol|İSTANBUL\s+ÜNİVERSİTESİ)/i.test(
+        /^(Sayfa|Page|\d+\s*\/\s*\d+|Yükseköğretim|Not\s+Döküm|AKADEMİK\s+TRANSKRİPT|Öğretim\s+Dili|Eğitim\s+ve\s+Öğretim|Program\s+Türü|Akademik\s+Derece|Öğrenim\s+Durumu|Pasif|Aktif|\(.*\)$|Tarih|Belge|Bu\s+belgenin|Doğrulama|Barkod|Karekod|Hazırlık\s+Sınıfı|okutularak\s+kontrol|İSTANBUL\s+ÜNİVERSİTESİ|Bu\s+dönem\s+ders\s+almamıştır|mobile\s+applications)/i.test(
           text,
         ) ||
-        /turkiye\.gov\.tr|belge-dogrulama|doğrulayabilirsiniz|doğrulama\s*kodu|e-Devlet|İngilizce:\s*Başarılı|^[A-Z0-9]{12,24}$/i.test(
+        /turkiye\.gov\.tr|belge-dogrulama|doğrulayabilirsiniz|doğrulama\s*kodu|e-Devlet|İngilizce:\s*Başarılı|Did\s+not\s+take\s+courses|Barcoded\s+Document|CoHE\s+Mobile|^[A-Z0-9]{12,24}$/i.test(
           text,
         )
       ) {
@@ -310,11 +341,45 @@ function parseEdevletTranscript(
       }
       if (/^(\(Cumulative|\(Semester|\(Total)/i.test(text)) continue;
 
-      // Ders satırı tespiti: ilk token ders kodu mu?
+      // Erasmus eşdeğerlik tablosu satırları: örn. "E0054 CYTOLOGY 3.0 6.0 BB MOBG2095"
+      // Ana dönem tablosundaki dış dersi eşdeğer İÜ koduyla bağla (tekrar/TKR hesabında eski notu doğru değiştirsin)
+      if (inEquivTable) {
+        const firstEquivTok = line[0]?.text ?? "";
+        const lastEquivTok = line[line.length - 1]?.text ?? "";
+        if (COURSE_CODE_RE.test(firstEquivTok) && COURSE_CODE_RE.test(lastEquivTok)) {
+          const extNorm = normalizeCourseCode(firstEquivTok);
+          const iuEquivNorm = normalizeCourseCode(lastEquivTok);
+          for (let ci = courses.length - 1; ci >= 0; ci--) {
+            if (courses[ci].normalizedCode === extNorm) {
+              courses[ci].normalizedCode = iuEquivNorm;
+              courses[ci].note = courses[ci].note
+                ? `${courses[ci].note} (Eşdeğer: ${iuEquivNorm})`
+                : `Eşdeğer: ${iuEquivNorm}`;
+              break;
+            }
+          }
+        }
+        continue;
+      }
+
+      // Ders satırı tespiti: ilk token ders kodu mu, yoksa "*" + ikinci token ders kodu mu?
       const firstTok = line[0];
-      if (firstTok && COURSE_CODE_RE.test(firstTok.text) && bounds) {
-        const rawCode = firstTok.text;
-        const excludedByStar = rawCode.startsWith("*");
+      const secondTok = line[1];
+      let rawCode: string | null = null;
+      let excludedByStar = false;
+      let dataStartIdx = 1;
+
+      if (firstTok && firstTok.text === "*" && secondTok && COURSE_CODE_RE.test(secondTok.text)) {
+        rawCode = `*${secondTok.text}`;
+        excludedByStar = true;
+        dataStartIdx = 2;
+      } else if (firstTok && COURSE_CODE_RE.test(firstTok.text)) {
+        rawCode = firstTok.text;
+        excludedByStar = rawCode.startsWith("*");
+        dataStartIdx = 1;
+      }
+
+      if (rawCode && bounds) {
         const normCode = normalizeCourseCode(rawCode);
 
         const nameParts: string[] = [];
@@ -328,7 +393,7 @@ function parseEdevletTranscript(
         let ptsRaw = "";
         const noteParts: string[] = [];
 
-        for (let i = 1; i < line.length; i++) {
+        for (let i = dataStartIdx; i < line.length; i++) {
           const tok = line[i];
           const x = tok.x0;
           if (x < bounds.nameMax) {

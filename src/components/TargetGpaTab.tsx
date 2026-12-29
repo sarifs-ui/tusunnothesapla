@@ -4,6 +4,7 @@ import React, { useMemo, useState } from "react";
 import { calculateTargetGpa } from "@/lib/calculators/targetGpaCalculator";
 import { formatTrCompact, formatTrNumber } from "@/lib/constants/iuRules";
 import type { CreditMode } from "@/types/transcript";
+import type { ThemeCopy } from "@/lib/theme/themes";
 
 interface TargetGpaTabProps {
   currentGpa: number;
@@ -11,6 +12,7 @@ interface TargetGpaTabProps {
   selectedPlannedWeight: number;
   selectedPlannedEcts: number;
   creditMode: CreditMode;
+  copy: ThemeCopy;
 }
 
 export function TargetGpaTab({
@@ -19,6 +21,7 @@ export function TargetGpaTab({
   selectedPlannedWeight,
   selectedPlannedEcts,
   creditMode,
+  copy,
 }: TargetGpaTabProps) {
   const [targetInput, setTargetInput] = useState(() => {
     const suggested = Math.min(4, Math.round((currentGpa + 0.25) * 100) / 100);
@@ -49,7 +52,7 @@ export function TargetGpaTab({
     <div className="space-y-8">
       <div className="grid gap-6 rounded border border-[var(--border)] bg-[var(--surface)] p-5 sm:grid-cols-3">
         <div>
-          <div className="text-xs text-[var(--text-muted)]">Mevcut AGNO / Ağırlık</div>
+          <div className="text-xs text-[var(--text-muted)]">{copy.targetTab.currentAgnoLabel}</div>
           <div className="mt-1.5 text-2xl font-semibold tabular-nums text-[var(--text)]">
             {formatTrNumber(currentGpa)}
           </div>
@@ -59,7 +62,7 @@ export function TargetGpaTab({
         </div>
 
         <label className="block">
-          <span className="text-xs text-[var(--text-muted)]">Hedef AGNO (0,00 – 4,00)</span>
+          <span className="text-xs text-[var(--text-muted)]">{copy.targetTab.targetAgnoLabel}</span>
           <input
             type="number"
             step="0.01"
@@ -73,7 +76,7 @@ export function TargetGpaTab({
 
         <label className="block">
           <span className="text-xs text-[var(--text-muted)]">
-            Önündeki Dönem Yükü ({creditMode})
+            {copy.targetTab.plannedWeightLabel(creditMode)}
           </span>
           <input
             type="number"

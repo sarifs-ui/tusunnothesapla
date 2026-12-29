@@ -1,16 +1,22 @@
 "use client";
 
 import React, { useRef, useState } from "react";
-import { FileUp, Moon, Sun } from "lucide-react";
+import { FileUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import {
+  THEME_OPTIONS,
+  type AppTheme,
+  type ThemeCopy,
+} from "@/lib/theme/themes";
 
 interface UploadScreenProps {
   onFileSelected: (file: File) => void;
   onDemoClick: () => void;
   isLoading: boolean;
   error: string | null;
-  dark: boolean;
-  onToggleTheme: () => void;
+  theme: AppTheme;
+  onChangeTheme: (theme: AppTheme) => void;
+  copy: ThemeCopy;
 }
 
 export function UploadScreen({
@@ -18,8 +24,9 @@ export function UploadScreen({
   onDemoClick,
   isLoading,
   error,
-  dark,
-  onToggleTheme,
+  theme,
+  onChangeTheme,
+  copy,
 }: UploadScreenProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
@@ -39,18 +46,22 @@ export function UploadScreen({
 
   return (
     <main className="mx-auto flex min-h-screen w-full max-w-lg flex-col justify-center px-4 py-12">
-      <div className="mb-8 flex items-center justify-between gap-4">
+      <div className="mb-8 flex items-start justify-between gap-4">
         <h1 className="text-2xl font-semibold tracking-tight text-[var(--text)]">
-          İÜ Transkript ve %30 İngilizce Hesaplayıcı
+          {copy.uploadTitle}
         </h1>
-        <Button
-          variant="outline"
-          size="icon"
-          onClick={onToggleTheme}
-          aria-label={dark ? "Açık temaya geç" : "Koyu temaya geç"}
+        <select
+          aria-label="Tema seç"
+          value={theme}
+          onChange={(e) => onChangeTheme(e.target.value as AppTheme)}
+          className="h-8 shrink-0 rounded border border-[var(--border)] bg-[var(--surface)] px-2 text-xs text-[var(--text)] focus:border-[var(--accent)] focus:outline-none"
         >
-          {dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-        </Button>
+          {THEME_OPTIONS.map((opt) => (
+            <option key={opt.id} value={opt.id}>
+              {opt.label}
+            </option>
+          ))}
+        </select>
       </div>
 
       <div
@@ -77,10 +88,10 @@ export function UploadScreen({
       >
         <FileUp className="mb-3 h-5 w-5 text-[var(--text-muted)]" />
         <p className="text-sm font-medium text-[var(--text)]">
-          {isLoading ? "PDF okunuyor..." : "Transkript PDF dosyasını bırakın veya seçin"}
+          {isLoading ? copy.uploadLoading : copy.uploadPrompt}
         </p>
         <p className="mt-1 text-xs text-[var(--text-muted)]">
-          e-Devlet / YÖK veya İÜ ÖYS Not Kartı (.pdf)
+          {copy.uploadFormats}
         </p>
         <input
           ref={inputRef}
@@ -103,12 +114,16 @@ export function UploadScreen({
 
       <div className="mt-4 flex items-center justify-between gap-3">
         <Button variant="outline" size="sm" onClick={onDemoClick} disabled={isLoading}>
-          Örnek Transkript ile Dene
+          {copy.demoButton}
         </Button>
       </div>
 
       <p className="mt-6 text-xs text-[var(--text-muted)]">
-        Verileriniz tarayıcınızdan dışarı çıkmaz.
+        {copy.privacyNote}
+      </p>
+
+      <p className="mt-4 rounded border border-[var(--warn)] bg-[var(--warn-subtle)] px-3.5 py-2.5 text-xs leading-relaxed text-[var(--warn)]">
+        DANGER DANGER bu site bilgilendirme veya fikir edinme amaçlıdır karar vermeden önce bir de kendiniz hesabınızı tartın. geliştirici ekibin(claude gemini ve ben) sorumluluk kabul etmiyoruz
       </p>
     </main>
   );

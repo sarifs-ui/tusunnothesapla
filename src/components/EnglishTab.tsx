@@ -17,6 +17,7 @@ import type { EffectiveCourse } from "@/lib/calculators/gpaCalculator";
 import type { CurriculumData } from "@/types/curriculum";
 import type { CourseLanguage, EntryCohort } from "@/types/transcript";
 import type { CourseManualOverride } from "@/types/simulation";
+import type { ThemeCopy } from "@/lib/theme/themes";
 
 interface EnglishTabProps {
   courses: EffectiveCourse[];
@@ -30,6 +31,7 @@ interface EnglishTabProps {
   onChangeEntryCohort: (cohort: EntryCohort) => void;
   onUpdateCourseOverride: (courseId: string, patch: Partial<CourseManualOverride>) => void;
   defaultNextSemester: number;
+  copy: ThemeCopy;
 }
 
 export function EnglishTab({
@@ -44,6 +46,7 @@ export function EnglishTab({
   onChangeEntryCohort,
   onUpdateCourseOverride,
   defaultNextSemester,
+  copy,
 }: EnglishTabProps) {
   const [fromSemester, setFromSemester] = useState<number>(defaultNextSemester);
   const [checkedCodes, setCheckedCodes] = useState<Set<string>>(new Set());
@@ -129,7 +132,7 @@ export function EnglishTab({
         <div className="space-y-2.5">
           <div className="flex items-baseline justify-between gap-2">
             <span className="text-sm font-medium text-[var(--text)]">
-              İngilizce AKTS (Resmi Kriter)
+              {copy.englishTab.ectsProgressLabel}
             </span>
             <span className="text-sm font-semibold tabular-nums text-[var(--text)]">
               {formatTrCompact(englishResult.englishEcts)} / {englishResult.targetEnglishEcts}
@@ -145,20 +148,25 @@ export function EnglishTab({
           </div>
           <div className="flex flex-wrap justify-between gap-x-4 gap-y-1 text-xs tabular-nums">
             <span className="font-medium text-[var(--text)]">
-              Alınan AKTS oranı: %{formatTrNumber(englishResult.englishEctsRatio)} (
-              {formatTrCompact(englishResult.englishEcts)} / {formatTrCompact(englishResult.totalEcts)})
+              {copy.englishTab.takenRatioInline(
+                formatTrNumber(englishResult.englishEctsRatio),
+                formatTrCompact(englishResult.englishEcts),
+                formatTrCompact(englishResult.totalEcts),
+              )}
             </span>
             <span className="text-[var(--text-muted)]">
               {englishResult.meetsTarget
-                ? "Hedef sağlandı"
-                : `${formatTrCompact(englishResult.remainingEnglishEcts)} AKTS eksik`}
+                ? copy.summary.targetMet
+                : copy.summary.targetMissing(formatTrCompact(englishResult.remainingEnglishEcts))}
             </span>
           </div>
         </div>
 
         <div className="space-y-2.5">
           <div className="flex items-baseline justify-between gap-2">
-            <span className="text-sm font-medium text-[var(--text)]">İngilizce UK</span>
+            <span className="text-sm font-medium text-[var(--text)]">
+              {copy.englishTab.ukProgressLabel}
+            </span>
             <span className="text-sm font-semibold tabular-nums text-[var(--text)]">
               %{formatTrNumber(englishResult.englishUkRatio)}
             </span>
@@ -173,7 +181,7 @@ export function EnglishTab({
             <span>
               {formatTrCompact(englishResult.englishUk)} / {formatTrCompact(englishResult.totalUk)} UK
             </span>
-            <span>Bilgi amaçlı; mezuniyet ölçütü AKTS</span>
+            <span>{copy.englishTab.ukInfoNote}</span>
           </div>
         </div>
       </section>
@@ -183,7 +191,7 @@ export function EnglishTab({
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="space-y-1">
             <h2 className="text-base font-semibold text-[var(--text)]">
-              Gelecek Dönemler İngilizce Ders Seçenekleri
+              {copy.englishTab.plannerTitle}
             </h2>
             <p className="text-xs tabular-nums text-[var(--text-muted)]">
               Eksik:{" "}
@@ -303,7 +311,7 @@ export function EnglishTab({
       {/* 3. Havuz Kuralı & Hesaplama Seçenekleri */}
       <section className="space-y-4 border-t border-[var(--border)] pt-8">
         <h2 className="text-base font-semibold text-[var(--text)]">
-          Havuz Dersi ve Filtre Seçenekleri
+          {copy.englishTab.poolTitle}
         </h2>
 
         <div className="space-y-4 rounded border border-[var(--border)] bg-[var(--surface)] p-5">
@@ -361,10 +369,10 @@ export function EnglishTab({
       <section className="space-y-4 border-t border-[var(--border)] pt-8">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h2 className="text-base font-semibold text-[var(--text)]">
-            Alınan Dersler ({activeRows.length})
+            {copy.englishTab.takenCoursesTitle(activeRows.length)}
           </h2>
           <span className="text-xs text-[var(--text-muted)]">
-            Dil veya Bölüm/Havuz etiketine tıklayarak düzeltebilirsiniz.
+            {copy.englishTab.editHint}
           </span>
         </div>
 
