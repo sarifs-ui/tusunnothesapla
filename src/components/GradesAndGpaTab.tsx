@@ -197,26 +197,26 @@ export function GradesAndGpaTab({
     `${delta >= 0 ? "+" : ""}${formatTrNumber(delta)}`;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-10">
       {/* Canlı sonuç şeridi + İngilizce projeksiyonu */}
-      <div className="grid gap-4 rounded border border-[var(--border)] bg-[var(--surface)] p-4 sm:grid-cols-3">
-        <div>
-          <div className="text-[11px] text-[var(--text-muted)]">Dönem Ortalaması (ANO)</div>
-          <div className="mt-0.5 text-base font-semibold tabular-nums text-[var(--text)]">
+      <div className="grid gap-6 rounded border border-[var(--border)] bg-[var(--surface)] p-5 sm:grid-cols-3">
+        <div className="space-y-1">
+          <div className="text-xs text-[var(--text-muted)]">Dönem Ortalaması (ANO)</div>
+          <div className="text-2xl font-semibold tabular-nums text-[var(--text)]">
             {simResult.termWeight > 0 ? formatTrNumber(simResult.termAno) : "—"}
           </div>
-          <div className="text-[11px] tabular-nums text-[var(--text-muted)]">
+          <div className="text-xs tabular-nums text-[var(--text-muted)]">
             Notlandırılan yük: {formatTrCompact(simResult.termWeight)} {creditMode}
           </div>
         </div>
 
-        <div>
-          <div className="text-[11px] text-[var(--text-muted)]">Tahmini Yeni AGNO</div>
-          <div className="mt-0.5 flex items-baseline gap-2 text-base font-semibold tabular-nums text-[var(--text)]">
+        <div className="space-y-1">
+          <div className="text-xs text-[var(--text-muted)]">Tahmini Yeni AGNO</div>
+          <div className="flex items-baseline gap-2 text-2xl font-semibold tabular-nums text-[var(--text)]">
             <span>{formatTrNumber(simResult.projected.gpa)}</span>
             {simResult.termWeight > 0 && (
               <span
-                className={`text-xs font-medium ${
+                className={`text-sm font-medium ${
                   simResult.gpaDelta > 0
                     ? "text-[var(--ok)]"
                     : simResult.gpaDelta < 0
@@ -228,18 +228,18 @@ export function GradesAndGpaTab({
               </span>
             )}
           </div>
-          <div className="text-[11px] tabular-nums text-[var(--text-muted)]">
+          <div className="text-xs tabular-nums text-[var(--text-muted)]">
             Mevcut: {formatTrNumber(simResult.baseline.gpa)}
           </div>
         </div>
 
-        <div>
-          <div className="text-[11px] text-[var(--text-muted)]">Dönem Sonu İngilizce Projeksiyonu</div>
-          <div className="mt-0.5 text-sm font-semibold tabular-nums text-[var(--text)]">
-            AKTS: %{formatTrNumber(engProj.current.englishEctsRatio)} → %
+        <div className="space-y-1">
+          <div className="text-xs text-[var(--text-muted)]">Dönem Sonu İngilizce Projeksiyonu</div>
+          <div className="text-lg font-semibold tabular-nums text-[var(--text)]">
+            %{formatTrNumber(engProj.current.englishEctsRatio)} → %
             {formatTrNumber(engProj.projected.englishEctsRatio)}
           </div>
-          <div className="text-[11px] tabular-nums text-[var(--text-muted)]">
+          <div className="text-xs tabular-nums text-[var(--text-muted)]">
             UK: %{formatTrNumber(engProj.current.englishUkRatio)} → %
             {formatTrNumber(engProj.projected.englishUkRatio)}
           </div>

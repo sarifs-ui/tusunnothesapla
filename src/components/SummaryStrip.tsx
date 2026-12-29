@@ -35,53 +35,79 @@ export function SummaryStrip({
       (ukDiff !== null && Math.abs(ukDiff) > 0.01) ||
       (ectsDiff !== null && Math.abs(ectsDiff) > 0.01));
 
+  const remainingTotalEcts = Math.max(
+    0,
+    round2(englishResult.graduationEctsTarget - gpaSummary.completedEcts),
+  );
+
   return (
     <section className="border-b border-[var(--border)] bg-[var(--surface)]">
-      <div className="mx-auto grid max-w-6xl grid-cols-2 divide-x divide-y divide-[var(--border)] sm:grid-cols-5 sm:divide-y-0">
-        <div className="px-4 py-3">
-          <div className="text-[11px] text-[var(--text-muted)]">AGNO ({gpaSummary.creditMode})</div>
-          <div className="mt-0.5 text-base font-semibold tabular-nums text-[var(--text)]">
-            {formatTrNumber(gpaSummary.gpa)}
+      <div className="mx-auto max-w-5xl px-5 py-7">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-7 lg:grid-cols-4">
+          <div className="space-y-1">
+            <div className="text-xs font-medium text-[var(--text-muted)]">
+              AGNO ({gpaSummary.creditMode})
+            </div>
+            <div className="text-3xl font-semibold tracking-tight tabular-nums text-[var(--text)] sm:text-4xl">
+              {formatTrNumber(gpaSummary.gpa)}
+            </div>
+            <div className="text-xs tabular-nums text-[var(--text-muted)]">
+              Toplam {formatTrCompact(gpaSummary.totalUk)} UK
+            </div>
           </div>
-        </div>
 
-        <div className="px-4 py-3">
-          <div className="text-[11px] text-[var(--text-muted)]">Toplam UK</div>
-          <div className="mt-0.5 text-base font-semibold tabular-nums text-[var(--text)]">
-            {formatTrCompact(gpaSummary.totalUk)}
+          <div className="space-y-1">
+            <div className="text-xs font-medium text-[var(--text-muted)]">
+              Tamamlanan AKTS
+            </div>
+            <div className="text-3xl font-semibold tracking-tight tabular-nums text-[var(--text)] sm:text-4xl">
+              {formatTrCompact(gpaSummary.completedEcts)}
+              <span className="ml-1 text-lg font-normal text-[var(--text-muted)]">
+                / {englishResult.graduationEctsTarget}
+              </span>
+            </div>
+            <div className="text-xs tabular-nums text-[var(--text-muted)]">
+              {remainingTotalEcts > 0
+                ? `Mezuniyete ${formatTrCompact(remainingTotalEcts)} AKTS`
+                : "Mezuniyet AKTS tamamlandı"}
+            </div>
           </div>
-        </div>
 
-        <div className="px-4 py-3">
-          <div className="text-[11px] text-[var(--text-muted)]">Tamamlanan AKTS</div>
-          <div className="mt-0.5 text-base font-semibold tabular-nums text-[var(--text)]">
-            {formatTrCompact(gpaSummary.completedEcts)} / {englishResult.graduationEctsTarget}
+          <div className="space-y-1">
+            <div className="text-xs font-medium text-[var(--text-muted)]">
+              Alınan AKTS İngilizce Oranı
+            </div>
+            <div
+              className={`text-3xl font-semibold tracking-tight tabular-nums sm:text-4xl ${
+                englishResult.englishEctsRatio >= 30 ? "text-[var(--ok)]" : "text-[var(--text)]"
+              }`}
+            >
+              %{formatTrNumber(englishResult.englishEctsRatio)}
+            </div>
+            <div className="text-xs tabular-nums text-[var(--text-muted)]">
+              {formatTrCompact(englishResult.englishEcts)} / {formatTrCompact(englishResult.totalEcts)} alınan AKTS
+            </div>
           </div>
-        </div>
 
-        <div className="px-4 py-3">
-          <div className="text-[11px] text-[var(--text-muted)]">İngilizce AKTS</div>
-          <div
-            className={`mt-0.5 text-base font-semibold tabular-nums ${
-              englishResult.meetsTarget ? "text-[var(--ok)]" : "text-[var(--text)]"
-            }`}
-          >
-            {formatTrCompact(englishResult.englishEcts)} / {englishResult.targetEnglishEcts}
-            <span className="ml-1.5 text-xs font-normal text-[var(--text-muted)]">hedef</span>
-          </div>
-          <div className="mt-0.5 text-[11px] tabular-nums text-[var(--text-muted)]">
-            Alınan: {formatTrCompact(englishResult.englishEcts)} / {formatTrCompact(englishResult.totalEcts)} (%
-            {formatTrNumber(englishResult.englishEctsRatio)})
-          </div>
-        </div>
-
-        <div className="col-span-2 px-4 py-3 sm:col-span-1">
-          <div className="text-[11px] text-[var(--text-muted)]">İngilizce UK</div>
-          <div className="mt-0.5 text-base font-semibold tabular-nums text-[var(--text)]">
-            {formatTrCompact(englishResult.englishUk)} / {formatTrCompact(englishResult.totalUk)}
-            <span className="ml-1.5 text-xs font-normal text-[var(--text-muted)]">
-              %{formatTrNumber(englishResult.englishUkRatio)}
-            </span>
+          <div className="space-y-1">
+            <div className="text-xs font-medium text-[var(--text-muted)]">
+              İngilizce Mezuniyet Hedefi
+            </div>
+            <div
+              className={`text-3xl font-semibold tracking-tight tabular-nums sm:text-4xl ${
+                englishResult.meetsTarget ? "text-[var(--ok)]" : "text-[var(--text)]"
+              }`}
+            >
+              {formatTrCompact(englishResult.englishEcts)}
+              <span className="ml-1 text-lg font-normal text-[var(--text-muted)]">
+                / {englishResult.targetEnglishEcts}
+              </span>
+            </div>
+            <div className="text-xs tabular-nums text-[var(--text-muted)]">
+              {englishResult.meetsTarget
+                ? "Hedef sağlandı"
+                : `${formatTrCompact(englishResult.remainingEnglishEcts)} AKTS eksik`}
+            </div>
           </div>
         </div>
       </div>
@@ -89,11 +115,11 @@ export function SummaryStrip({
       {/* Transkript Doğrulama Kontrol Satırı */}
       {!isDemo && (reported.gpa !== null || reported.totalUk !== null || reported.totalEcts !== null) && (
         <div
-          className={`border-t border-[var(--border)] px-4 py-2 text-xs tabular-nums ${
+          className={`border-t border-[var(--border)] px-5 py-2.5 text-xs tabular-nums ${
             hasNonZeroDiff ? "bg-[var(--warn-subtle)]" : "bg-[var(--surface-muted)]"
           }`}
         >
-          <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-5 gap-y-1">
+          <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-5 gap-y-1">
             <span className="font-medium text-[var(--text)]">Kontrol ({reported.sourceLabel ?? "Belge"}):</span>
 
             {reported.gpa !== null && (

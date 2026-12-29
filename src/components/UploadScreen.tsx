@@ -40,7 +40,7 @@ export function UploadScreen({
   return (
     <main className="mx-auto flex min-h-screen w-full max-w-lg flex-col justify-center px-4 py-12">
       <div className="mb-8 flex items-center justify-between gap-4">
-        <h1 className="text-lg font-semibold tracking-tight text-[var(--text)]">
+        <h1 className="text-2xl font-semibold tracking-tight text-[var(--text)]">
           İÜ Transkript ve %30 İngilizce Hesaplayıcı
         </h1>
         <Button

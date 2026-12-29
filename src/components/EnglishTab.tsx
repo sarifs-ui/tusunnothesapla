@@ -123,20 +123,19 @@ export function EnglishTab({
   };
 
   return (
-    <div className="space-y-6">
-      {/* İki ilerleme çubuğu (en fazla 2) */}
-      <div className="grid gap-4 rounded border border-[var(--border)] bg-[var(--surface)] p-4 sm:grid-cols-2">
-        <div>
-          <div className="flex items-baseline justify-between gap-2 text-xs">
-            <span className="font-medium text-[var(--text)]">İngilizce AKTS (Resmi Kriter)</span>
-            <span className="tabular-nums text-[var(--text-muted)]">
-              {formatTrCompact(englishResult.englishEcts)} / {englishResult.targetEnglishEcts} ·{" "}
-              {englishResult.meetsTarget
-                ? "Hedef sağlandı"
-                : `${formatTrCompact(englishResult.remainingEnglishEcts)} eksik`}
+    <div className="space-y-12">
+      {/* 1. İlerleme Özeti (en fazla 2 ilerleme çubuğu) */}
+      <section className="grid gap-8 sm:grid-cols-2">
+        <div className="space-y-2.5">
+          <div className="flex items-baseline justify-between gap-2">
+            <span className="text-sm font-medium text-[var(--text)]">
+              İngilizce AKTS (Resmi Kriter)
+            </span>
+            <span className="text-sm font-semibold tabular-nums text-[var(--text)]">
+              {formatTrCompact(englishResult.englishEcts)} / {englishResult.targetEnglishEcts}
             </span>
           </div>
-          <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-[var(--surface-muted)]">
+          <div className="h-2.5 w-full overflow-hidden rounded-full bg-[var(--surface-muted)]">
             <div
               className={`h-full transition-all duration-150 ${
                 englishResult.meetsTarget ? "bg-[var(--ok)]" : "bg-[var(--accent)]"
@@ -144,96 +143,228 @@ export function EnglishTab({
               style={{ width: `${ectsBarPct}%` }}
             />
           </div>
-          <div className="mt-1 flex flex-wrap justify-between gap-x-3 gap-y-0.5 text-[11px] tabular-nums">
+          <div className="flex flex-wrap justify-between gap-x-4 gap-y-1 text-xs tabular-nums">
             <span className="font-medium text-[var(--text)]">
               Alınan AKTS oranı: %{formatTrNumber(englishResult.englishEctsRatio)} (
-              {formatTrCompact(englishResult.englishEcts)} / {formatTrCompact(englishResult.totalEcts)} AKTS)
+              {formatTrCompact(englishResult.englishEcts)} / {formatTrCompact(englishResult.totalEcts)})
             </span>
             <span className="text-[var(--text-muted)]">
-              Hedef baz: {englishResult.graduationEctsTarget} AKTS (%30)
+              {englishResult.meetsTarget
+                ? "Hedef sağlandı"
+                : `${formatTrCompact(englishResult.remainingEnglishEcts)} AKTS eksik`}
             </span>
           </div>
         </div>
 
-        <div>
-          <div className="flex items-baseline justify-between gap-2 text-xs">
-            <span className="font-medium text-[var(--text)]">İngilizce UK</span>
-            <span className="tabular-nums text-[var(--text-muted)]">
-              {formatTrCompact(englishResult.englishUk)} / {formatTrCompact(englishResult.totalUk)} · %
-              {formatTrNumber(englishResult.englishUkRatio)}
+        <div className="space-y-2.5">
+          <div className="flex items-baseline justify-between gap-2">
+            <span className="text-sm font-medium text-[var(--text)]">İngilizce UK</span>
+            <span className="text-sm font-semibold tabular-nums text-[var(--text)]">
+              %{formatTrNumber(englishResult.englishUkRatio)}
             </span>
           </div>
-          <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-[var(--surface-muted)]">
+          <div className="h-2.5 w-full overflow-hidden rounded-full bg-[var(--surface-muted)]">
             <div
               className="h-full bg-[var(--accent)] transition-all duration-150"
               style={{ width: `${ukBarPct}%` }}
             />
           </div>
-          <div className="mt-1 text-[11px] text-[var(--text-muted)]">
-            Bilgi amaçlı; mezuniyet ölçütü AKTS bazlıdır.
+          <div className="flex flex-wrap justify-between gap-x-4 gap-y-1 text-xs tabular-nums text-[var(--text-muted)]">
+            <span>
+              {formatTrCompact(englishResult.englishUk)} / {formatTrCompact(englishResult.totalUk)} UK
+            </span>
+            <span>Bilgi amaçlı; mezuniyet ölçütü AKTS</span>
           </div>
         </div>
-      </div>
+      </section>
 
-      {/* Havuz kuralı & filtre anahtarları */}
-      <div className="space-y-3 rounded border border-[var(--border)] bg-[var(--surface)] p-4">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] pb-3">
-          <div className="space-y-0.5 text-xs">
-            <div className="font-medium text-[var(--text)]">
-              Fakülte Havuz Dersi Durumu:{" "}
-              <span className="tabular-nums">
-                {englishResult.poolProgress.takenCount} / {englishResult.poolProgress.requiredCount} ders (
-                {formatTrCompact(englishResult.poolProgress.takenEcts)} /{" "}
-                {englishResult.poolProgress.requiredEcts} AKTS)
-              </span>
-            </div>
-            {curriculum.poolRules.documentDiscrepancyNote && (
-              <p className="text-[11px] text-[var(--text-muted)]">
-                {curriculum.poolRules.documentDiscrepancyNote}
-              </p>
+      {/* 2. Gelecek Dönemler İngilizce Ders Seçenekleri */}
+      <section className="space-y-4 border-t border-[var(--border)] pt-8">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div className="space-y-1">
+            <h2 className="text-base font-semibold text-[var(--text)]">
+              Gelecek Dönemler İngilizce Ders Seçenekleri
+            </h2>
+            <p className="text-xs tabular-nums text-[var(--text-muted)]">
+              Eksik:{" "}
+              <strong className="text-[var(--text)]">
+                {formatTrCompact(englishResult.remainingEnglishEcts)} AKTS
+              </strong>{" "}
+              · Kapsam: {fromSemester === 8 ? "8. Yarıyıl" : `${fromSemester}.–8. Yarıyıl`}
+              {plannerCodePrefix ? ` · Yalnızca ${plannerCodePrefix}` : ""}
+              {selectedPlanned.length > 0 && (
+                <>
+                  {" "}
+                  · Seçili: +{formatTrCompact(selectedEcts)} AKTS → {formatTrCompact(projectedEnEcts)} /{" "}
+                  {englishResult.targetEnglishEcts} (alınan oran %{formatTrNumber(projectedRatio)})
+                </>
+              )}
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <select
+              aria-label="Başlangıç yarıyılı seç"
+              value={fromSemester}
+              onChange={(e) => {
+                setFromSemester(Number(e.target.value));
+                setCheckedCodes(new Set());
+              }}
+              className="h-8 rounded border border-[var(--border)] bg-[var(--surface)] px-2.5 text-xs text-[var(--text)]"
+            >
+              {[1, 2, 3, 4, 5, 6, 7, 8].map((s) => (
+                <option key={s} value={s}>
+                  {s === 8 ? "8. Yarıyıl (Bahar)" : `${s}. Yarıyıl ve sonrası`}
+                </option>
+              ))}
+            </select>
+
+            {planner.suggestedCombination.length > 0 && (
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() =>
+                  setCheckedCodes(new Set(planner.suggestedCombination.map((c) => c.code)))
+                }
+              >
+                Örnek kombinasyon ({formatTrCompact(planner.suggestedEctsTotal)} AKTS)
+              </Button>
             )}
           </div>
-
-          <select
-            aria-label="Giriş yılı havuz kuralı"
-            value={entryCohort}
-            onChange={(e) => onChangeEntryCohort(e.target.value as EntryCohort)}
-            className="h-8 rounded border border-[var(--border)] bg-[var(--surface)] px-2 text-xs text-[var(--text)] focus:border-[var(--accent)] focus:outline-none"
-          >
-            <option value="2021_plus">2021-2022 ve sonrası (2 havuz / 6 AKTS)</option>
-            <option value="2017_2020">2017-2021 girişli (1 havuz / 3 AKTS)</option>
-          </select>
         </div>
 
-        <label className="flex cursor-pointer items-center justify-between gap-3 text-xs">
-          <span className="text-[var(--text)]">
-            Havuz/ortak İngilizce dersleri (örn. PHYSHVZ1, FOYD) İngilizce sayma (toplam AKTS&apos;ye Türkçe gibi dahil et)
-          </span>
-          <Switch checked={excludePoolEnglishAsTurkish} onCheckedChange={onChangeExcludePool} />
-        </label>
+        <div className="overflow-x-auto rounded border border-[var(--border)] bg-[var(--surface)]">
+          <table className="w-full min-w-[660px] text-left text-xs">
+            <thead className="border-b border-[var(--border)] bg-[var(--surface-muted)] text-[var(--text-muted)]">
+              <tr>
+                <th className="w-10 px-3.5 py-2.5">Seç</th>
+                <th className="px-3.5 py-2.5 font-medium">Yarıyıl</th>
+                <th className="px-3.5 py-2.5 font-medium">Kod</th>
+                <th className="px-3.5 py-2.5 font-medium">Ders Adı</th>
+                <th className="px-3.5 py-2.5 font-medium">Statü / Grup</th>
+                <th className="px-3.5 py-2.5 text-right font-medium">UK</th>
+                <th className="px-3.5 py-2.5 text-right font-medium">AKTS</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[var(--border)]">
+              {planner.availableEnglishCourses.length === 0 ? (
+                <tr>
+                  <td colSpan={7} className="px-3.5 py-6 text-center text-[var(--text-muted)]">
+                    Seçili dönemlerden itibaren henüz alınmamış uygun İngilizce ders bulunamadı.
+                  </td>
+                </tr>
+              ) : (
+                planner.availableEnglishCourses.map((c) => (
+                  <tr key={`${c.semester}-${c.code}`} className="hover:bg-[var(--surface-muted)]">
+                    <td className="px-3.5 py-2.5">
+                      <input
+                        type="checkbox"
+                        checked={checkedCodes.has(c.code)}
+                        onChange={() => toggleChecked(c.code)}
+                        className="h-3.5 w-3.5 accent-[var(--accent)]"
+                      />
+                    </td>
+                    <td className="whitespace-nowrap px-3.5 py-2.5 tabular-nums text-[var(--text-muted)]">
+                      {c.semester}. Yarıyıl ({c.termType})
+                    </td>
+                    <td className="whitespace-nowrap px-3.5 py-2.5 font-mono text-[11px] text-[var(--text)]">
+                      {c.code}
+                    </td>
+                    <td className="px-3.5 py-2.5 text-[var(--text)]">
+                      {c.name}
+                      {c.languageSource === "estimated" && (
+                        <span className="ml-1.5 text-[10px] text-[var(--text-muted)]">(tahmin)</span>
+                      )}
+                    </td>
+                    <td className="whitespace-nowrap px-3.5 py-2.5 text-[var(--text-muted)]">
+                      {c.status === "Z" ? "Zorunlu" : c.electiveGroup ?? "Seçmeli"}
+                    </td>
+                    <td className="px-3.5 py-2.5 text-right tabular-nums">{formatTrCompact(c.uk)}</td>
+                    <td className="px-3.5 py-2.5 text-right tabular-nums">{formatTrCompact(c.ects)}</td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
 
-        <label className="flex cursor-pointer items-center justify-between gap-3 text-xs">
-          <span className="text-[var(--text)]">
-            Ortak/üniversite derslerini (ODAI, ODTD, ODGS, ODED, PHYSHVZ1) hesaptan tamamen çıkar
-          </span>
-          <Switch checked={excludeCommonUniversityCourses} onCheckedChange={onChangeExcludeCommon} />
-        </label>
-
-        {englishResult.isNonOfficialFilterActive && (
-          <p className="border-t border-[var(--border)] pt-2 text-xs text-[var(--warn)]">
-            Varsayılan dışı filtre açık olduğu için sonuç resmi hesaptan farklı olabilir.
+        {planner.excludedCourses.length > 0 && (
+          <p className="text-xs text-[var(--text-muted)]">
+            Bölüm kısıtı nedeniyle hariç tutulan havuz dersleri:{" "}
+            {planner.excludedCourses.map((c) => c.code).join(", ")}.
           </p>
         )}
-      </div>
 
-      {/* Ders tablosu */}
-      <section className="space-y-2">
-        <div className="flex items-center justify-between">
-          <h2 className="text-sm font-semibold text-[var(--text)]">
-            Hesaba Dahil Dersler ({activeRows.length})
+        <p className="text-xs text-[var(--text-muted)]">
+          Müfredatta yer alması dersin o dönem açılacağı anlamına gelmez; ön koşullar ders izlencesinden kontrol edilmelidir.
+        </p>
+      </section>
+
+      {/* 3. Havuz Kuralı & Hesaplama Seçenekleri */}
+      <section className="space-y-4 border-t border-[var(--border)] pt-8">
+        <h2 className="text-base font-semibold text-[var(--text)]">
+          Havuz Dersi ve Filtre Seçenekleri
+        </h2>
+
+        <div className="space-y-4 rounded border border-[var(--border)] bg-[var(--surface)] p-5">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] pb-4">
+            <div className="space-y-1 text-xs">
+              <div className="font-medium text-[var(--text)]">
+                Fakülte Havuz Dersi:{" "}
+                <span className="tabular-nums">
+                  {englishResult.poolProgress.takenCount} / {englishResult.poolProgress.requiredCount} ders (
+                  {formatTrCompact(englishResult.poolProgress.takenEcts)} /{" "}
+                  {englishResult.poolProgress.requiredEcts} AKTS)
+                </span>
+              </div>
+              {curriculum.poolRules.documentDiscrepancyNote && (
+                <p className="text-[11px] text-[var(--text-muted)]">
+                  {curriculum.poolRules.documentDiscrepancyNote}
+                </p>
+              )}
+            </div>
+
+            <select
+              aria-label="Giriş yılı havuz kuralı"
+              value={entryCohort}
+              onChange={(e) => onChangeEntryCohort(e.target.value as EntryCohort)}
+              className="h-8 rounded border border-[var(--border)] bg-[var(--surface)] px-2.5 text-xs text-[var(--text)] focus:border-[var(--accent)] focus:outline-none"
+            >
+              <option value="2021_plus">2021-2022 ve sonrası (2 havuz / 6 AKTS)</option>
+              <option value="2017_2020">2017-2021 girişli (1 havuz / 3 AKTS)</option>
+            </select>
+          </div>
+
+          <label className="flex cursor-pointer items-center justify-between gap-4 text-xs">
+            <span className="text-[var(--text)]">
+              Havuz/ortak İngilizce dersleri (örn. PHYSHVZ1, FOYD) İngilizce sayma (toplam AKTS&apos;ye Türkçe gibi dahil et)
+            </span>
+            <Switch checked={excludePoolEnglishAsTurkish} onCheckedChange={onChangeExcludePool} />
+          </label>
+
+          <label className="flex cursor-pointer items-center justify-between gap-4 text-xs">
+            <span className="text-[var(--text)]">
+              Ortak/üniversite derslerini (ODAI, ODTD, ODGS, ODED, PHYSHVZ1) hesaptan tamamen çıkar
+            </span>
+            <Switch checked={excludeCommonUniversityCourses} onCheckedChange={onChangeExcludeCommon} />
+          </label>
+
+          {englishResult.isNonOfficialFilterActive && (
+            <p className="border-t border-[var(--border)] pt-3 text-xs text-[var(--warn)]">
+              Varsayılan dışı filtre açık olduğu için sonuç resmi hesaptan farklı olabilir.
+            </p>
+          )}
+        </div>
+      </section>
+
+      {/* 4. Alınan ve Hesaba Dahil Dersler */}
+      <section className="space-y-4 border-t border-[var(--border)] pt-8">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 className="text-base font-semibold text-[var(--text)]">
+            Alınan Dersler ({activeRows.length})
           </h2>
-          <span className="text-[11px] text-[var(--text-muted)]">
-            Dil veya Bölüm/Havuz etiketine tıklayarak değiştirebilirsiniz.
+          <span className="text-xs text-[var(--text-muted)]">
+            Dil veya Bölüm/Havuz etiketine tıklayarak düzeltebilirsiniz.
           </span>
         </div>
 
@@ -241,20 +372,20 @@ export function EnglishTab({
           <table className="w-full min-w-[680px] text-left text-xs">
             <thead className="border-b border-[var(--border)] bg-[var(--surface-muted)] text-[var(--text-muted)]">
               <tr>
-                <th className="px-3 py-2 font-medium">Kod</th>
-                <th className="px-3 py-2 font-medium">Ders Adı</th>
-                <th className="px-3 py-2 font-medium">Dönem</th>
-                <th className="px-3 py-2 text-right font-medium">UK</th>
-                <th className="px-3 py-2 text-right font-medium">AKTS</th>
-                <th className="px-3 py-2 text-center font-medium">Not</th>
-                <th className="px-3 py-2 font-medium">Dil</th>
-                <th className="px-3 py-2 font-medium">Tür</th>
+                <th className="px-3.5 py-2.5 font-medium">Kod</th>
+                <th className="px-3.5 py-2.5 font-medium">Ders Adı</th>
+                <th className="px-3.5 py-2.5 font-medium">Dönem</th>
+                <th className="px-3.5 py-2.5 text-right font-medium">UK</th>
+                <th className="px-3.5 py-2.5 text-right font-medium">AKTS</th>
+                <th className="px-3.5 py-2.5 text-center font-medium">Not</th>
+                <th className="px-3.5 py-2.5 font-medium">Dil</th>
+                <th className="px-3.5 py-2.5 font-medium">Tür</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[var(--border)]">
               {activeRows.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="px-3 py-6 text-center text-[var(--text-muted)]">
+                  <td colSpan={8} className="px-3.5 py-6 text-center text-[var(--text-muted)]">
                     Hesaba dahil başarılı ders bulunamadı.
                   </td>
                 </tr>
@@ -274,23 +405,23 @@ export function EnglishTab({
                       key={row.id}
                       className={excludedByCommonToggle ? "opacity-45" : "hover:bg-[var(--surface-muted)]"}
                     >
-                      <td className="whitespace-nowrap px-3 py-2 font-mono text-[11px] text-[var(--text)]">
+                      <td className="whitespace-nowrap px-3.5 py-2.5 font-mono text-[11px] text-[var(--text)]">
                         {row.code}
                       </td>
-                      <td className="max-w-[260px] px-3 py-2 text-[var(--text)]">{row.name}</td>
-                      <td className="whitespace-nowrap px-3 py-2 text-[var(--text-muted)]">
+                      <td className="max-w-[260px] px-3.5 py-2.5 text-[var(--text)]">{row.name}</td>
+                      <td className="whitespace-nowrap px-3.5 py-2.5 text-[var(--text-muted)]">
                         {row.term}
                       </td>
-                      <td className="px-3 py-2 text-right tabular-nums text-[var(--text)]">
+                      <td className="px-3.5 py-2.5 text-right tabular-nums text-[var(--text)]">
                         {formatTrCompact(row.uk)}
                       </td>
-                      <td className="px-3 py-2 text-right tabular-nums text-[var(--text)]">
+                      <td className="px-3.5 py-2.5 text-right tabular-nums text-[var(--text)]">
                         {formatTrCompact(row.ects)}
                       </td>
-                      <td className="px-3 py-2 text-center font-medium tabular-nums text-[var(--text)]">
+                      <td className="px-3.5 py-2.5 text-center font-medium tabular-nums text-[var(--text)]">
                         {row.effectiveGrade ?? "-"}
                       </td>
-                      <td className="whitespace-nowrap px-3 py-2">
+                      <td className="whitespace-nowrap px-3.5 py-2.5">
                         <button
                           type="button"
                           onClick={() => toggleLanguage(row)}
@@ -310,7 +441,7 @@ export function EnglishTab({
                           )}
                         </button>
                       </td>
-                      <td className="whitespace-nowrap px-3 py-2">
+                      <td className="whitespace-nowrap px-3.5 py-2.5">
                         <button
                           type="button"
                           onClick={() => togglePool(row)}
@@ -326,128 +457,6 @@ export function EnglishTab({
             </tbody>
           </table>
         </div>
-      </section>
-
-      {/* Gelecek Dönemler Ders Seçenekleri */}
-      <section className="space-y-3 border-t border-[var(--border)] pt-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 className="text-sm font-semibold text-[var(--text)]">
-              Gelecek Dönemler İngilizce Ders Seçenekleri
-            </h2>
-            <p className="text-xs tabular-nums text-[var(--text-muted)]">
-              Eksik İngilizce AKTS:{" "}
-              <strong className="text-[var(--text)]">
-                {formatTrCompact(englishResult.remainingEnglishEcts)}
-              </strong>{" "}
-              · Kapsam: {fromSemester === 8 ? "8. Yarıyıl" : `${fromSemester}.–8. Yarıyıl`}
-              {plannerCodePrefix ? ` · Yalnızca ${plannerCodePrefix} kodlu dersler` : ""}
-              {selectedPlanned.length > 0 && (
-                <>
-                  {" "}
-                  · Seçili: +{formatTrCompact(selectedEcts)} AKTS → {formatTrCompact(projectedEnEcts)} /{" "}
-                  {englishResult.targetEnglishEcts} (alınan oran %{formatTrNumber(projectedRatio)})
-                </>
-              )}
-            </p>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <select
-              aria-label="Başlangıç yarıyılı seç"
-              value={fromSemester}
-              onChange={(e) => {
-                setFromSemester(Number(e.target.value));
-                setCheckedCodes(new Set());
-              }}
-              className="h-8 rounded border border-[var(--border)] bg-[var(--surface)] px-2 text-xs text-[var(--text)]"
-            >
-              {[1, 2, 3, 4, 5, 6, 7, 8].map((s) => (
-                <option key={s} value={s}>
-                  {s === 8 ? "8. Yarıyıl (Bahar)" : `${s}. Yarıyıl ve sonrası`}
-                </option>
-              ))}
-            </select>
-
-            {planner.suggestedCombination.length > 0 && (
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={() =>
-                  setCheckedCodes(new Set(planner.suggestedCombination.map((c) => c.code)))
-                }
-              >
-                Örnek kombinasyonu işaretle ({formatTrCompact(planner.suggestedEctsTotal)} AKTS)
-              </Button>
-            )}
-          </div>
-        </div>
-
-        <div className="overflow-x-auto rounded border border-[var(--border)] bg-[var(--surface)]">
-          <table className="w-full min-w-[680px] text-left text-xs">
-            <thead className="border-b border-[var(--border)] bg-[var(--surface-muted)] text-[var(--text-muted)]">
-              <tr>
-                <th className="w-9 px-3 py-2">Seç</th>
-                <th className="px-3 py-2 font-medium">Yarıyıl</th>
-                <th className="px-3 py-2 font-medium">Kod</th>
-                <th className="px-3 py-2 font-medium">Ders Adı</th>
-                <th className="px-3 py-2 font-medium">Statü / Grup</th>
-                <th className="px-3 py-2 text-right font-medium">UK</th>
-                <th className="px-3 py-2 text-right font-medium">AKTS</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[var(--border)]">
-              {planner.availableEnglishCourses.length === 0 ? (
-                <tr>
-                  <td colSpan={7} className="px-3 py-5 text-center text-[var(--text-muted)]">
-                    Seçili dönemlerden itibaren henüz alınmamış uygun İngilizce ders bulunamadı.
-                  </td>
-                </tr>
-              ) : (
-                planner.availableEnglishCourses.map((c) => (
-                  <tr key={`${c.semester}-${c.code}`} className="hover:bg-[var(--surface-muted)]">
-                    <td className="px-3 py-2">
-                      <input
-                        type="checkbox"
-                        checked={checkedCodes.has(c.code)}
-                        onChange={() => toggleChecked(c.code)}
-                        className="h-3.5 w-3.5 accent-[var(--accent)]"
-                      />
-                    </td>
-                    <td className="whitespace-nowrap px-3 py-2 tabular-nums text-[var(--text-muted)]">
-                      {c.semester}. Yarıyıl ({c.termType})
-                    </td>
-                    <td className="whitespace-nowrap px-3 py-2 font-mono text-[11px] text-[var(--text)]">
-                      {c.code}
-                    </td>
-                    <td className="px-3 py-2 text-[var(--text)]">
-                      {c.name}
-                      {c.languageSource === "estimated" && (
-                        <span className="ml-1.5 text-[10px] text-[var(--text-muted)]">(tahmin)</span>
-                      )}
-                    </td>
-                    <td className="whitespace-nowrap px-3 py-2 text-[var(--text-muted)]">
-                      {c.status === "Z" ? "Zorunlu" : c.electiveGroup ?? "Seçmeli"}
-                    </td>
-                    <td className="px-3 py-2 text-right tabular-nums">{formatTrCompact(c.uk)}</td>
-                    <td className="px-3 py-2 text-right tabular-nums">{formatTrCompact(c.ects)}</td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
-
-        {planner.excludedCourses.length > 0 && (
-          <p className="text-[11px] text-[var(--text-muted)]">
-            Bu yarıyılda bölüm kısıtı nedeniyle hariç tutulan İngilizce havuz dersleri:{" "}
-            {planner.excludedCourses.map((c) => c.code).join(", ")}.
-          </p>
-        )}
-
-        <p className="text-[11px] text-[var(--text-muted)]">
-          Müfredatta yer alması dersin o dönem açılacağı anlamına gelmez; varsa ön koşullar ders izlencesinden kontrol edilmelidir.
-        </p>
       </section>
     </div>
   );

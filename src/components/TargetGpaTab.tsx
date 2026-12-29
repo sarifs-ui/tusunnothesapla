@@ -46,12 +46,15 @@ export function TargetGpaTab({
   );
 
   return (
-    <div className="space-y-6">
-      <div className="grid gap-4 rounded border border-[var(--border)] bg-[var(--surface)] p-4 sm:grid-cols-3">
+    <div className="space-y-8">
+      <div className="grid gap-6 rounded border border-[var(--border)] bg-[var(--surface)] p-5 sm:grid-cols-3">
         <div>
           <div className="text-xs text-[var(--text-muted)]">Mevcut AGNO / Ağırlık</div>
-          <div className="mt-1 text-sm font-semibold tabular-nums text-[var(--text)]">
-            {formatTrNumber(currentGpa)} · {formatTrCompact(currentWeight)} {creditMode}
+          <div className="mt-1.5 text-2xl font-semibold tabular-nums text-[var(--text)]">
+            {formatTrNumber(currentGpa)}
+          </div>
+          <div className="mt-0.5 text-xs tabular-nums text-[var(--text-muted)]">
+            {formatTrCompact(currentWeight)} {creditMode}
           </div>
         </div>
 

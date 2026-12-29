@@ -343,24 +343,24 @@ export default function HomePage() {
         unparsedLines={transcript.unparsedLines}
       />
 
-      <main className="mx-auto max-w-6xl px-4 py-6">
+      <main className="mx-auto max-w-5xl px-5 py-8">
         <Tabs.Root defaultValue="english">
-          <Tabs.List className="mb-6 flex gap-1 border-b border-[var(--border)]">
+          <Tabs.List className="mb-8 flex gap-6 border-b border-[var(--border)]">
             <Tabs.Trigger
               value="english"
-              className="border-b-2 border-transparent px-3.5 py-2 text-sm font-medium text-[var(--text-muted)] hover:text-[var(--text)] data-[state=active]:border-[var(--accent)] data-[state=active]:text-[var(--text)]"
+              className="border-b-2 border-transparent pb-3 text-sm font-medium text-[var(--text-muted)] hover:text-[var(--text)] data-[state=active]:border-[var(--accent)] data-[state=active]:text-[var(--text)]"
             >
               İngilizce
             </Tabs.Trigger>
             <Tabs.Trigger
               value="grades"
-              className="border-b-2 border-transparent px-3.5 py-2 text-sm font-medium text-[var(--text-muted)] hover:text-[var(--text)] data-[state=active]:border-[var(--accent)] data-[state=active]:text-[var(--text)]"
+              className="border-b-2 border-transparent pb-3 text-sm font-medium text-[var(--text-muted)] hover:text-[var(--text)] data-[state=active]:border-[var(--accent)] data-[state=active]:text-[var(--text)]"
             >
               Notlar ve AGNO
             </Tabs.Trigger>
             <Tabs.Trigger
               value="target"
-              className="border-b-2 border-transparent px-3.5 py-2 text-sm font-medium text-[var(--text-muted)] hover:text-[var(--text)] data-[state=active]:border-[var(--accent)] data-[state=active]:text-[var(--text)]"
+              className="border-b-2 border-transparent pb-3 text-sm font-medium text-[var(--text-muted)] hover:text-[var(--text)] data-[state=active]:border-[var(--accent)] data-[state=active]:text-[var(--text)]"
             >
               Hedef
             </Tabs.Trigger>

@@ -14,8 +14,8 @@ export function ParseWarningsBanner({ warnings, unparsedLines }: ParseWarningsBa
   if (warnings.length === 0 && unparsedLines.length === 0) return null;
 
   return (
-    <div className="border-b border-[var(--border)] bg-[var(--surface-muted)] px-4 py-2">
-      <div className="mx-auto max-w-6xl">
+    <div className="border-b border-[var(--border)] bg-[var(--surface-muted)] px-5 py-2.5">
+      <div className="mx-auto max-w-5xl">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[var(--text-muted)]">
             <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-[var(--warn)]" />
