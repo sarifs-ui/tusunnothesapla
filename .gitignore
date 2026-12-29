@@ -1,0 +1,14 @@
+node_modules/
+.next/
+out/
+dist/
+coverage/
+public/pdf.worker.min.mjs
+*.pdf
+yuksekogretim-kurulu-transkript-belgesi-sorgulama.pdf
+İstanbul Üniversitesi - ÖYS.pdf
+2026_27_lisans_müfredat_MBG.xlsx - DERS LİSTESİ.pdf
+.env*
+.vercel/
+*.tsbuildinfo
+next-env.d.ts

@@ -1,0 +1,63 @@
+{
+  "id": "demo-mbg",
+  "programName": "Örnek Biyoloji Programı (Kurgusal)",
+  "faculty": "Örnek Fen Fakültesi",
+  "academicYear": "2026-2027",
+  "source": "demo",
+  "sourceLabel": "Kurgusal Örnek Müfredat (Yalnızca Demo)",
+  "isDemo": true,
+  "graduationEcts": 250,
+  "baseCurriculumEcts": 244,
+  "poolEcts": 6,
+  "englishRatioRequired": 0.3,
+  "englishEctsTarget": 75,
+  "languageNotice": "Bu müfredat ve ders kodları tamamen kurgusaldır; yalnızca örnek modunda gösterilir.",
+  "poolRules": {
+    "cohort2021AndAfter": {
+      "requiredCount": 2,
+      "requiredEcts": 6,
+      "description": "Güz ve Bahar dönemlerinden birer ortak havuz dersi (toplam 2 ders, 6 AKTS)."
+    },
+    "cohort2017To2020": {
+      "requiredCount": 1,
+      "requiredEcts": 3,
+      "description": "Mezuniyet için 1 adet havuz dersi (3 AKTS)."
+    },
+    "documentDiscrepancyNote": "Örnek veridir; resmi belge tutarsızlık notu gerçek MBG 2026-2027 müfredatında gösterilir."
+  },
+  "semesterTargets": {
+    "1": { "requiredEcts": 30, "compulsoryEcts": 27, "electiveEcts": 3, "withPoolEcts": 33 },
+    "2": { "requiredEcts": 30, "compulsoryEcts": 27, "electiveEcts": 3, "withPoolEcts": 33 },
+    "3": { "requiredEcts": 30, "compulsoryEcts": 22, "electiveEcts": 8, "withPoolEcts": 33 },
+    "4": { "requiredEcts": 31, "compulsoryEcts": 19, "electiveEcts": 12, "withPoolEcts": 34 },
+    "5": { "requiredEcts": 31, "compulsoryEcts": 20, "electiveEcts": 11, "withPoolEcts": 34 },
+    "6": { "requiredEcts": 31, "compulsoryEcts": 18, "electiveEcts": 13, "withPoolEcts": 34 },
+    "7": { "requiredEcts": 30, "compulsoryEcts": 21, "electiveEcts": 9, "withPoolEcts": 33 },
+    "8": { "requiredEcts": 31, "compulsoryEcts": 15, "electiveEcts": 16, "withPoolEcts": 34 }
+  },
+  "courses": [
+    { "code": "ORNK1001", "name": "Örnek Temel Biyoloji I", "semester": 1, "termType": "Güz", "status": "Z", "electiveGroup": null, "t": 3, "u": 0, "l": 2, "uk": 4, "ects": 5, "language": "TR", "languageSource": "transcript", "isPoolCourse": false },
+    { "code": "ORNK1002", "name": "Örnek Genel Kimya I", "semester": 1, "termType": "Güz", "status": "Z", "electiveGroup": null, "t": 3, "u": 0, "l": 0, "uk": 3, "ects": 5, "language": "TR", "languageSource": "transcript", "isPoolCourse": false },
+    { "code": "ORNK1003", "name": "Örnek Matematik I", "semester": 1, "termType": "Güz", "status": "Z", "electiveGroup": null, "t": 2, "u": 2, "l": 0, "uk": 3, "ects": 6, "language": "TR", "languageSource": "transcript", "isPoolCourse": false },
+    { "code": "ORNK1004", "name": "Sample Science Reading I", "semester": 1, "termType": "Güz", "status": "Z", "electiveGroup": null, "t": 2, "u": 0, "l": 0, "uk": 2, "ects": 2, "language": "EN", "languageSource": "transcript", "isPoolCourse": false },
+    { "code": "ORNK1090", "name": "Sample Introductory Physics Pool", "semester": 1, "termType": "Güz", "status": "S", "electiveGroup": "Fakülte Havuz (Güz)", "t": 2, "u": 0, "l": 0, "uk": 2, "ects": 3, "language": "EN", "languageSource": "transcript", "isPoolCourse": true },
+    { "code": "ORNK2001", "name": "Sample Cell Structure II", "semester": 4, "termType": "Bahar", "status": "Z", "electiveGroup": null, "t": 3, "u": 0, "l": 0, "uk": 3, "ects": 7, "language": "EN", "languageSource": "transcript", "isPoolCourse": false },
+    { "code": "ORNK2002", "name": "Örnek Genetik II", "semester": 4, "termType": "Bahar", "status": "Z", "electiveGroup": null, "t": 3, "u": 0, "l": 0, "uk": 3, "ects": 6, "language": "TR", "languageSource": "transcript", "isPoolCourse": false },
+    { "code": "ORNK2011", "name": "Sample Applied Computing II", "semester": 4, "termType": "Bahar", "status": "S", "electiveGroup": "Bölüm Seçmeli", "t": 2, "u": 2, "l": 0, "uk": 3, "ects": 6, "language": "EN", "languageSource": "transcript", "isPoolCourse": false },
+    { "code": "ORNK2090", "name": "Sample Technology Pool II", "semester": 4, "termType": "Bahar", "status": "S", "electiveGroup": "Fakülte Havuz (Bahar)", "t": 2, "u": 0, "l": 0, "uk": 2, "ects": 3, "language": "EN", "languageSource": "transcript", "isPoolCourse": true },
+    { "code": "ORNK3001", "name": "Sample Lab Methods I", "semester": 5, "termType": "Güz", "status": "Z", "electiveGroup": null, "t": 1, "u": 0, "l": 6, "uk": 4, "ects": 8, "language": "EN", "languageSource": "transcript", "isPoolCourse": false },
+    { "code": "ORNK3002", "name": "Örnek Enzim Sistemleri", "semester": 5, "termType": "Güz", "status": "Z", "electiveGroup": null, "t": 2, "u": 0, "l": 0, "uk": 2, "ects": 5, "language": "TR", "languageSource": "transcript", "isPoolCourse": false },
+    { "code": "ORNK3011", "name": "Sample Bioinformatics", "semester": 5, "termType": "Güz", "status": "S", "electiveGroup": "Bölüm Seçmeli", "t": 3, "u": 0, "l": 0, "uk": 3, "ects": 5, "language": "EN", "languageSource": "transcript", "isPoolCourse": false },
+    { "code": "ORNK3012", "name": "Sample Scientific Writing", "semester": 5, "termType": "Güz", "status": "S", "electiveGroup": "Bölüm Seçmeli", "t": 2, "u": 0, "l": 0, "uk": 2, "ects": 5, "language": "EN", "languageSource": "transcript", "isPoolCourse": false },
+    { "code": "ORNK3013", "name": "Sample Microbial Resistance", "semester": 5, "termType": "Güz", "status": "S", "electiveGroup": "Bölüm Seçmeli", "t": 2, "u": 0, "l": 0, "uk": 2, "ects": 5, "language": "EN", "languageSource": "transcript", "isPoolCourse": false },
+    { "code": "ORNK3014", "name": "Örnek Viroloji Seçmeli", "semester": 5, "termType": "Güz", "status": "S", "electiveGroup": "Bölüm Seçmeli", "t": 2, "u": 0, "l": 0, "uk": 2, "ects": 5, "language": "TR", "languageSource": "transcript", "isPoolCourse": false },
+    { "code": "ORNK3004", "name": "Sample Lab Methods II", "semester": 6, "termType": "Bahar", "status": "Z", "electiveGroup": null, "t": 1, "u": 0, "l": 6, "uk": 4, "ects": 8, "language": "EN", "languageSource": "transcript", "isPoolCourse": false },
+    { "code": "ORNK3021", "name": "Sample Epigenetics", "semester": 6, "termType": "Bahar", "status": "S", "electiveGroup": "Bölüm Seçmeli", "t": 2, "u": 0, "l": 0, "uk": 2, "ects": 6, "language": "EN", "languageSource": "transcript", "isPoolCourse": false },
+    { "code": "ORNK3022", "name": "Sample Plant Systems", "semester": 6, "termType": "Bahar", "status": "S", "electiveGroup": "Bölüm Seçmeli", "t": 2, "u": 0, "l": 0, "uk": 2, "ects": 6, "language": "EN", "languageSource": "transcript", "isPoolCourse": false },
+    { "code": "ORNK3023", "name": "Sample Computational Biology", "semester": 6, "termType": "Bahar", "status": "S", "electiveGroup": "Bölüm Seçmeli", "t": 2, "u": 0, "l": 0, "uk": 2, "ects": 6, "language": "EN", "languageSource": "transcript", "isPoolCourse": false },
+    { "code": "ORNK4001", "name": "Sample Science Communication", "semester": 7, "termType": "Güz", "status": "Z", "electiveGroup": null, "t": 2, "u": 1, "l": 0, "uk": 2.5, "ects": 8, "language": "EN", "languageSource": "transcript", "isPoolCourse": false },
+    { "code": "ORNK4011", "name": "Sample Food Safety", "semester": 7, "termType": "Güz", "status": "S", "electiveGroup": "Bölüm Seçmeli", "t": 2, "u": 0, "l": 0, "uk": 2, "ects": 4, "language": "EN", "languageSource": "transcript", "isPoolCourse": false },
+    { "code": "ORNK4002", "name": "Sample Seminar", "semester": 8, "termType": "Bahar", "status": "Z", "electiveGroup": null, "t": 1, "u": 2, "l": 0, "uk": 2, "ects": 7, "language": "EN", "languageSource": "transcript", "isPoolCourse": false },
+    { "code": "ORNK4021", "name": "Sample Proteomics", "semester": 8, "termType": "Bahar", "status": "S", "electiveGroup": "Bölüm Seçmeli", "t": 2, "u": 0, "l": 0, "uk": 2, "ects": 5, "language": "EN", "languageSource": "transcript", "isPoolCourse": false }
+  ]
+}

@@ -1,0 +1,60 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --bg: #fafafa;
+  --surface: #ffffff;
+  --surface-muted: #f4f4f5;
+  --border: #e4e4e7;
+  --text: #18181b;
+  --text-muted: #52525b;
+  --accent: #1d4ed8;
+  --accent-hover: #1e40af;
+  --accent-subtle: #eff6ff;
+  --ok: #15803d;
+  --ok-subtle: #f0fdf4;
+  --bad: #b91c1c;
+  --bad-subtle: #fef2f2;
+  --warn: #a16207;
+  --warn-subtle: #fefce8;
+}
+
+.dark {
+  --bg: #09090b;
+  --surface: #111113;
+  --surface-muted: #18181b;
+  --border: #27272a;
+  --text: #f4f4f5;
+  --text-muted: #a1a1aa;
+  --accent: #60a5fa;
+  --accent-hover: #93c5fd;
+  --accent-subtle: #172554;
+  --ok: #4ade80;
+  --ok-subtle: #052e16;
+  --bad: #f87171;
+  --bad-subtle: #450a0a;
+  --warn: #facc15;
+  --warn-subtle: #422006;
+}
+
+html,
+body {
+  background-color: var(--bg);
+  color: var(--text);
+  font-feature-settings: "tnum" 1;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Sadece sade 150ms geçişler */
+a,
+button,
+input,
+select {
+  transition-property: color, background-color, border-color, opacity;
+  transition-duration: 150ms;
+  transition-timing-function: ease-out;
+}
