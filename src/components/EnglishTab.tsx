@@ -188,6 +188,40 @@ export function EnglishTab({
 
       {/* 2. Gelecek Dönemler İngilizce Ders Seçenekleri */}
       <section className="space-y-4 border-t border-[var(--border)] pt-8">
+        <div
+          className={`rounded border px-4 py-3 text-sm tabular-nums ${
+            englishResult.meetsTarget || planner.electiveEnglishEctsNeeded === 0
+              ? "border-[var(--ok)] bg-[var(--ok-subtle)] text-[var(--text)]"
+              : planner.electivesCoverRemaining
+                ? "border-[var(--accent)] bg-[var(--accent-subtle)] text-[var(--text)]"
+                : "border-[var(--warn)] bg-[var(--warn-subtle)] text-[var(--text)]"
+          }`}
+        >
+          {englishResult.meetsTarget
+            ? copy.englishTab.electiveRequirementDone
+            : planner.electiveEnglishEctsNeeded === 0
+              ? copy.englishTab.electiveCoveredByCompulsory(
+                  planner.compulsoryEnglishCourses.length,
+                  formatTrCompact(planner.compulsoryEnglishEcts),
+                  formatTrCompact(englishResult.remainingEnglishEcts),
+                )
+              : planner.electivesCoverRemaining
+                ? copy.englishTab.electiveRequirementNeed(
+                    planner.compulsoryEnglishCourses.length,
+                    formatTrCompact(planner.compulsoryEnglishEcts),
+                    formatTrCompact(planner.electiveEnglishEctsNeeded),
+                    planner.minElectiveCoursesNeeded,
+                  )
+                : copy.englishTab.electiveRequirementShortfall(
+                    planner.compulsoryEnglishCourses.length,
+                    formatTrCompact(planner.compulsoryEnglishEcts),
+                    formatTrCompact(planner.electiveEnglishEctsNeeded),
+                    planner.electiveEnglishCourses.length,
+                    formatTrCompact(planner.availableElectiveEnglishEcts),
+                    formatTrCompact(planner.electiveShortfallEcts),
+                  )}
+        </div>
+
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="space-y-1">
             <h2 className="text-base font-semibold text-[var(--text)]">

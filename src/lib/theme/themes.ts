@@ -48,6 +48,22 @@ export interface ThemeCopy {
     poolTitle: string;
     takenCoursesTitle: (count: number) => string;
     editHint: string;
+    electiveRequirementDone: string;
+    electiveCoveredByCompulsory: (compCount: number, compEcts: string, remEcts: string) => string;
+    electiveRequirementNeed: (
+      compCount: number,
+      compEcts: string,
+      needEcts: string,
+      minCourses: number,
+    ) => string;
+    electiveRequirementShortfall: (
+      compCount: number,
+      compEcts: string,
+      needEcts: string,
+      availCount: number,
+      availEcts: string,
+      shortfallEcts: string,
+    ) => string;
   };
   gradesTab: {
     termAnoLabel: string;
@@ -99,6 +115,21 @@ const STANDARD_COPY: ThemeCopy = {
     poolTitle: "Havuz Dersi ve Filtre Seçenekleri",
     takenCoursesTitle: (n) => `Alınan Dersler (${n})`,
     editHint: "Dil veya Bölüm/Havuz etiketine tıklayarak düzeltebilirsiniz.",
+    electiveRequirementDone:
+      "İngilizce mezuniyet hedefi sağlandı; ek İngilizce seçmeli ders zorunluluğu yok.",
+    electiveCoveredByCompulsory: (compCount, compEcts, remEcts) =>
+      `Kalan dönemlerdeki zorunlu İngilizce dersler (${compCount} ders, ${compEcts} AKTS) eksik ${remEcts} AKTS'yi karşılıyor; zorunlular dışında İngilizce seçmeli seçmeniz gerekmiyor.`,
+    electiveRequirementNeed: (compCount, compEcts, needEcts, minCourses) =>
+      `Zorunlu İngilizce dersler (${compCount} ders, ${compEcts} AKTS) hariç, bölüm bitene kadar seçmelilerden en kötü ${needEcts} AKTS (en az ${minCourses} İngilizce seçmeli ders) seçmelisiniz.`,
+    electiveRequirementShortfall: (
+      compCount,
+      compEcts,
+      needEcts,
+      availCount,
+      availEcts,
+      shortfallEcts,
+    ) =>
+      `Zorunlu İngilizce dersler (${compCount} ders, ${compEcts} AKTS) hariç seçmelilerden ${needEcts} AKTS gerekiyor; kalan dönemlerdeki tüm İngilizce bölüm seçmelileri (${availCount} ders, ${availEcts} AKTS) seçilse bile ${shortfallEcts} AKTS açık kalıyor (alt dönem veya havuz İngilizce seçmelileriyle tamamlanmalı).`,
   },
   gradesTab: {
     termAnoLabel: "Dönem Ortalaması (ANO)",
@@ -150,6 +181,21 @@ const PINK_SLAY_COPY: ThemeCopy = {
     poolTitle: "Havuz & Filtre Ayarları",
     takenCoursesTitle: (n) => `Alınan Dersler · Receipts (${n})`,
     editHint: "Dil ya da Bölüm/Havuz etiketine dokunup düzeltebilirsin.",
+    electiveRequirementDone:
+      "İngilizce mezuniyet hedefi zaten tam bestie, ekstra Eng seçmeli derdin yok.",
+    electiveCoveredByCompulsory: (compCount, compEcts, remEcts) =>
+      `Kalan zorunlu Eng dersler (${compCount} ders, ${compEcts} AKTS) eksik ${remEcts} AKTS'yi zaten kapatıyor; ekstra Eng seçmeli şart değil.`,
+    electiveRequirementNeed: (compCount, compEcts, needEcts, minCourses) =>
+      `Zorunlu Eng dersler (${compCount} ders, ${compEcts} AKTS) hariç, bölüm bitene kadar seçmelilerden en kötü ${needEcts} AKTS (en az ${minCourses} Eng seçmeli ders) seçmen lazım bestie.`,
+    electiveRequirementShortfall: (
+      compCount,
+      compEcts,
+      needEcts,
+      availCount,
+      availEcts,
+      shortfallEcts,
+    ) =>
+      `Zorunlu Eng dersler (${compCount} ders, ${compEcts} AKTS) hariç seçmelilerden ${needEcts} AKTS lazım ama kalan dönemlerdeki tüm bölüm Eng seçmelileri (${availCount} ders, ${availEcts} AKTS) bile ${shortfallEcts} AKTS açık bırakıyor; alt dönem veya havuz Eng derslerine de bakmalısın.`,
   },
   gradesTab: {
     termAnoLabel: "Dönem ANO",
@@ -201,6 +247,21 @@ const PURE_TESTO_COPY: ThemeCopy = {
     poolTitle: "HAVUZ & FİLTRE MODLARI",
     takenCoursesTitle: (n) => `TAMAMLANAN DERSLER (${n})`,
     editHint: "Dil veya Bölüm/Havuz etiketine tıkla, anında güncelle.",
+    electiveRequirementDone:
+      "İNGİLİZCE MEZUNİYET HEDEFİ TAMAM. EK SEÇMELİ ZORUNLULUĞU YOK.",
+    electiveCoveredByCompulsory: (compCount, compEcts, remEcts) =>
+      `Kalan zorunlu İngilizce dersler (${compCount} ders, ${compEcts} AKTS) eksik ${remEcts} AKTS'yi kapatıyor; zorunlular dışında ek İngilizce seçmeli şart değil.`,
+    electiveRequirementNeed: (compCount, compEcts, needEcts, minCourses) =>
+      `Zorunlu İngilizce dersler (${compCount} ders, ${compEcts} AKTS) hariç, bölüm bitene kadar seçmelilerden en kötü ${needEcts} AKTS (en az ${minCourses} İngilizce seçmeli ders) basmalısın.`,
+    electiveRequirementShortfall: (
+      compCount,
+      compEcts,
+      needEcts,
+      availCount,
+      availEcts,
+      shortfallEcts,
+    ) =>
+      `Zorunlu İngilizce dersler (${compCount} ders, ${compEcts} AKTS) hariç seçmelilerden ${needEcts} AKTS lazım; kalan dönemlerdeki tüm bölüm İngilizce seçmelileri (${availCount} ders, ${availEcts} AKTS) alınsa bile ${shortfallEcts} AKTS açık kalıyor. Alt dönem veya havuz İngilizce derslerini devreye sok.`,
   },
   gradesTab: {
     termAnoLabel: "DÖNEM ANO",

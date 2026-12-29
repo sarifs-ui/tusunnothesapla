@@ -8,6 +8,68 @@ interface PdfTextItem {
   height: number;
 }
 
+/**
+ * iOS Safari (< 18) ReadableStream destekler fakat ReadableStream.prototype[Symbol.asyncIterator]
+ * tanımlamaz. pdfjs-dist v5 hem getTextContent() hem de DecompressionStream içinde
+ * `for await (const x of readableStream)` kullandığından bu polyfill zorunludur.
+ */
+export function ensureReadableStreamAsyncIterator(): void {
+  if (typeof ReadableStream === "undefined" || typeof Symbol === "undefined" || !Symbol.asyncIterator) {
+    return;
+  }
+  const proto = ReadableStream.prototype as ReadableStream<unknown> & {
+    [Symbol.asyncIterator]?: () => AsyncGenerator<unknown, void, unknown>;
+  };
+  if (typeof proto[Symbol.asyncIterator] === "function") {
+    return;
+  }
+
+  Object.defineProperty(proto, Symbol.asyncIterator, {
+    configurable: true,
+    writable: true,
+    value: async function* (this: ReadableStream<unknown>) {
+      const reader = this.getReader();
+      try {
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) return;
+          yield value;
+        }
+      } finally {
+        reader.releaseLock();
+      }
+    },
+  });
+}
+
+async function readPageTextItems(page: {
+  streamTextContent?: () => ReadableStream<{ items?: unknown[] }>;
+  getTextContent: () => Promise<{ items?: unknown[] }>;
+}): Promise<unknown[]> {
+  if (typeof page.streamTextContent === "function") {
+    const stream = page.streamTextContent();
+    if (stream && typeof stream.getReader === "function") {
+      const reader = stream.getReader();
+      const collected: unknown[] = [];
+      try {
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          const chunkItems = toSafeArray(value?.items);
+          for (let i = 0; i < chunkItems.length; i++) {
+            collected.push(chunkItems[i]);
+          }
+        }
+      } finally {
+        reader.releaseLock();
+      }
+      return collected;
+    }
+  }
+  const fallback = await page.getTextContent();
+  return toSafeArray(fallback?.items);
+}
+
 function isPuaOnly(text: string): boolean {
   if (!text) return false;
   for (let i = 0; i < text.length; i++) {
@@ -36,7 +98,6 @@ async function readFileToBytes(file: File): Promise<Uint8Array> {
     const buf = await file.arrayBuffer();
     return new Uint8Array(buf);
   }
-  // Eski iOS Safari / WebView yedek yolu
   return new Promise<Uint8Array>((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => {
@@ -52,10 +113,9 @@ async function readFileToBytes(file: File): Promise<Uint8Array> {
 }
 
 /**
- * %100 tarayıcı içinde pdfjs-dist (legacy build, iOS Safari uyumlu) kullanarak
- * metin ve koordinat çıkarır.
+ * %100 tarayıcı içinde pdfjs-dist (legacy build + iOS Safari ReadableStream polyfill)
+ * kullanarak metin ve koordinat çıkarır.
  * Worker dosyası yerel olarak /pdf.worker.min.mjs adresinden sunulur (harici CDN yok).
- * Döndürülmüş veya dev boyutlu filigran karakterleri elenir; PUA ikonlar ayrıştırılır.
  */
 export async function extractPdfPages(file: File): Promise<ExtractedPage[]> {
   const bytes = await readFileToBytes(file);
@@ -63,12 +123,15 @@ export async function extractPdfPages(file: File): Promise<ExtractedPage[]> {
 }
 
 export async function extractPdfPagesFromBytes(data: Uint8Array): Promise<ExtractedPage[]> {
+  ensureReadableStreamAsyncIterator();
+
   const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
   if (typeof window !== "undefined") {
+    const workerPath = "/pdf.worker.min.mjs?v=safari2";
     const workerUrl =
       window.location && window.location.origin
-        ? new URL("/pdf.worker.min.mjs", window.location.origin).href
-        : "/pdf.worker.min.mjs";
+        ? new URL(workerPath, window.location.origin).href
+        : workerPath;
     pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
   }
 
@@ -86,11 +149,10 @@ export async function extractPdfPagesFromBytes(data: Uint8Array): Promise<Extrac
     for (let pNum = 1; pNum <= numPages; pNum++) {
       const page = await doc.getPage(pNum);
       const viewport = page.getViewport({ scale: 1 });
-      const textContent = await page.getTextContent();
+      const rawItems = await readPageTextItems(page);
 
       const items: PositionedToken[] = [];
       const icons: PositionedIcon[] = [];
-      const rawItems = toSafeArray(textContent?.items);
 
       for (const rawItem of rawItems) {
         if (!rawItem || typeof rawItem !== "object" || !("str" in rawItem)) continue;
@@ -136,8 +198,6 @@ export async function extractPdfPagesFromBytes(data: Uint8Array): Promise<Extrac
         const cleaned = textParts.replace(/\s+/g, " ").trim();
         if (!cleaned) continue;
 
-        // Eğer tek bir string içinde boşlukla ayrılmış birden fazla parça varsa ve genişse,
-        // orantılı x0/x1 tahmin ederek böl — tablo sütun ayrımında kritik!
         const pieces = cleaned.split(" ");
         const itemWidth = typeof item.width === "number" ? item.width : 0;
         if (pieces.length === 1 || itemWidth <= 0) {

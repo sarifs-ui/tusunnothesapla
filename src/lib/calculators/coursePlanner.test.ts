@@ -132,5 +132,29 @@ describe("coursePlanner", () => {
     expect(result.coversRemaining).toBe(true);
     expect(result.suggestedEctsTotal).toBe(12);
     expect(result.suggestedCombination.map((c) => c.code)).toEqual(["MOBG4141", "MOBG4135"]);
+
+    // Zorunlu MOBG4141 (7 AKTS) düşüldüğünde seçmelilerden en az 5 AKTS (en az 1 seçmeli ders) gerekir
+    expect(result.compulsoryEnglishEcts).toBe(7);
+    expect(result.electiveEnglishEctsNeeded).toBe(5);
+    expect(result.minElectiveCoursesNeeded).toBe(1);
+    expect(result.electivesCoverRemaining).toBe(true);
+  });
+
+  it("kalan seçmeliler hedefi kapatmaya yetmiyorsa açığı hesaplar", () => {
+    const curriculum: CurriculumCourse[] = [
+      makeCurriculumCourse({ code: "MOBG4141", semester: 8, status: "Z", ects: 7 }),
+      makeCurriculumCourse({ code: "MOBG4135", semester: 8, status: "S", ects: 5 }),
+    ];
+
+    const result = buildEnglishCourseOptions(curriculum, [], 20, {
+      fromSemester: 8,
+      codePrefix: "MOBG",
+    });
+
+    expect(result.compulsoryEnglishEcts).toBe(7);
+    expect(result.electiveEnglishEctsNeeded).toBe(13);
+    expect(result.minElectiveCoursesNeeded).toBe(1);
+    expect(result.electivesCoverRemaining).toBe(false);
+    expect(result.electiveShortfallEcts).toBe(8);
   });
 });
