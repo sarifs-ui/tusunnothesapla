@@ -1,4 +1,5 @@
 import type { ExtractedPage, PositionedIcon, PositionedToken } from "@/types/transcript";
+import { toSafeArray } from "@/lib/utils";
 
 interface PdfTextItem {
   str: string;
@@ -30,20 +31,45 @@ function splitPuaAndText(raw: string): { textParts: string; iconCodePoints: numb
   return { textParts, iconCodePoints };
 }
 
+async function readFileToBytes(file: File): Promise<Uint8Array> {
+  if (typeof file.arrayBuffer === "function") {
+    const buf = await file.arrayBuffer();
+    return new Uint8Array(buf);
+  }
+  // Eski iOS Safari / WebView yedek yolu
+  return new Promise<Uint8Array>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (reader.result instanceof ArrayBuffer) {
+        resolve(new Uint8Array(reader.result));
+      } else {
+        reject(new Error("PDF dosyası okunamadı."));
+      }
+    };
+    reader.onerror = () => reject(new Error("PDF dosyası okunurken hata oluştu."));
+    reader.readAsArrayBuffer(file);
+  });
+}
+
 /**
- * %100 tarayıcı içinde pdfjs-dist kullanarak metin ve koordinat çıkarır.
+ * %100 tarayıcı içinde pdfjs-dist (legacy build, iOS Safari uyumlu) kullanarak
+ * metin ve koordinat çıkarır.
  * Worker dosyası yerel olarak /pdf.worker.min.mjs adresinden sunulur (harici CDN yok).
  * Döndürülmüş veya dev boyutlu filigran karakterleri elenir; PUA ikonlar ayrıştırılır.
  */
 export async function extractPdfPages(file: File): Promise<ExtractedPage[]> {
-  const arrayBuffer = await file.arrayBuffer();
-  return extractPdfPagesFromBytes(new Uint8Array(arrayBuffer));
+  const bytes = await readFileToBytes(file);
+  return extractPdfPagesFromBytes(bytes);
 }
 
 export async function extractPdfPagesFromBytes(data: Uint8Array): Promise<ExtractedPage[]> {
-  const pdfjs = await import("pdfjs-dist");
+  const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
   if (typeof window !== "undefined") {
-    pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
+    const workerUrl =
+      window.location && window.location.origin
+        ? new URL("/pdf.worker.min.mjs", window.location.origin).href
+        : "/pdf.worker.min.mjs";
+    pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
   }
 
   const loadingTask = pdfjs.getDocument({
@@ -56,20 +82,30 @@ export async function extractPdfPagesFromBytes(data: Uint8Array): Promise<Extrac
   const pages: ExtractedPage[] = [];
 
   try {
-    for (let pNum = 1; pNum <= doc.numPages; pNum++) {
+    const numPages = typeof doc.numPages === "number" ? doc.numPages : 0;
+    for (let pNum = 1; pNum <= numPages; pNum++) {
       const page = await doc.getPage(pNum);
       const viewport = page.getViewport({ scale: 1 });
       const textContent = await page.getTextContent();
 
       const items: PositionedToken[] = [];
       const icons: PositionedIcon[] = [];
+      const rawItems = toSafeArray(textContent?.items);
 
-      for (const rawItem of textContent.items) {
-        if (!("str" in rawItem)) continue;
+      for (const rawItem of rawItems) {
+        if (!rawItem || typeof rawItem !== "object" || !("str" in rawItem)) continue;
         const item = rawItem as PdfTextItem;
-        if (!item.str || !item.str.trim()) continue;
+        if (typeof item.str !== "string" || !item.str.trim()) continue;
 
-        const [a, b, c, d, e, f] = item.transform;
+        const transform = toSafeArray(item.transform);
+        if (transform.length < 6) continue;
+        const a = Number(transform[0]) || 0;
+        const b = Number(transform[1]) || 0;
+        const c = Number(transform[2]) || 0;
+        const d = Number(transform[3]) || 0;
+        const e = Number(transform[4]) || 0;
+        const f = Number(transform[5]) || 0;
+
         const fontSize = Math.hypot(a, b) || Math.abs(d) || item.height || 0;
 
         // Filigran filtresi: eğik/döndürülmüş veya dev fontlu yazıları at
@@ -79,11 +115,12 @@ export async function extractPdfPagesFromBytes(data: Uint8Array): Promise<Extrac
 
         const top = viewport.height - f - (item.height || fontSize) * 0.85;
         const height = item.height || fontSize;
+        const trimmedStr = item.str.trim();
 
-        if (isPuaOnly(item.str.trim())) {
-          for (const ch of item.str.trim()) {
+        if (isPuaOnly(trimmedStr)) {
+          for (let i = 0; i < trimmedStr.length; i++) {
             icons.push({
-              codePoint: ch.charCodeAt(0),
+              codePoint: trimmedStr.charCodeAt(i),
               x0: e,
               top,
             });
@@ -92,7 +129,7 @@ export async function extractPdfPagesFromBytes(data: Uint8Array): Promise<Extrac
         }
 
         const { textParts, iconCodePoints } = splitPuaAndText(item.str);
-        for (const cp of iconCodePoints) {
+        for (const cp of toSafeArray(iconCodePoints)) {
           icons.push({ codePoint: cp, x0: e, top });
         }
 
@@ -102,11 +139,12 @@ export async function extractPdfPagesFromBytes(data: Uint8Array): Promise<Extrac
         // Eğer tek bir string içinde boşlukla ayrılmış birden fazla parça varsa ve genişse,
         // orantılı x0/x1 tahmin ederek böl — tablo sütun ayrımında kritik!
         const pieces = cleaned.split(" ");
-        if (pieces.length === 1 || item.width <= 0) {
+        const itemWidth = typeof item.width === "number" ? item.width : 0;
+        if (pieces.length === 1 || itemWidth <= 0) {
           items.push({
             text: cleaned,
             x0: e,
-            x1: e + Math.max(0, item.width),
+            x1: e + Math.max(0, itemWidth),
             top,
             height,
             fontSize,
@@ -114,14 +152,14 @@ export async function extractPdfPagesFromBytes(data: Uint8Array): Promise<Extrac
         } else {
           const totalChars = item.str.length || 1;
           let cursor = 0;
-          for (const piece of pieces) {
+          for (const piece of toSafeArray(pieces)) {
             const idx = item.str.indexOf(piece, cursor);
             const startRatio = (idx >= 0 ? idx : cursor) / totalChars;
             const endRatio = ((idx >= 0 ? idx : cursor) + piece.length) / totalChars;
             items.push({
               text: piece,
-              x0: e + startRatio * item.width,
-              x1: e + endRatio * item.width,
+              x0: e + startRatio * itemWidth,
+              x1: e + endRatio * itemWidth,
               top,
               height,
               fontSize,

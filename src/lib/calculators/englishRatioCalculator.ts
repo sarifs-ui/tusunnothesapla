@@ -7,6 +7,7 @@ import {
 import type { CourseRecord, EntryCohort } from "@/types/transcript";
 import type { PlannedCourseEntry } from "@/types/simulation";
 import { resolveEffectiveCourses } from "./gpaCalculator";
+import { toSafeArray } from "@/lib/utils";
 
 export interface EnglishRatioOptions {
   graduationEctsTarget: number; // MBG için 250; diğer bölümlerde 240
@@ -60,7 +61,7 @@ export function computeEnglishRatio(
   const minTarget =
     options.minEnglishEctsTarget ?? Math.ceil(options.graduationEctsTarget * ratioReq);
 
-  const effectiveCourses = resolveEffectiveCourses(courses);
+  const effectiveCourses = resolveEffectiveCourses(toSafeArray(courses));
 
   let englishEcts = 0;
   let totalEcts = 0;
@@ -161,11 +162,13 @@ export function projectEnglishRatioWithPlanned(
   plannedCourses: PlannedCourseEntry[],
   options: EnglishRatioOptions,
 ): EnglishProjectionResult {
-  const current = computeEnglishRatio(existingCourses, options);
-  const maxOrder = existingCourses.reduce((m, c) => Math.max(m, c.termOrder), 0);
+  const safeExisting = toSafeArray(existingCourses);
+  const safePlanned = toSafeArray(plannedCourses);
+  const current = computeEnglishRatio(safeExisting, options);
+  const maxOrder = safeExisting.reduce((m, c) => Math.max(m, c.termOrder), 0);
 
   // Yalnızca geçer not verilmiş (veya notu henüz seçilmemişse geçeceği varsayılan) dersleri projeksiyona ekle
-  const passingPlanned = plannedCourses.filter(
+  const passingPlanned = safePlanned.filter(
     (p) => p.targetGrade === null || isPassGrade(p.targetGrade),
   );
 
@@ -191,7 +194,7 @@ export function projectEnglishRatioWithPlanned(
     excludedFromGpa: false,
   }));
 
-  const projected = computeEnglishRatio([...existingCourses, ...synthetic], options);
+  const projected = computeEnglishRatio([...safeExisting, ...synthetic], options);
 
   return {
     current,

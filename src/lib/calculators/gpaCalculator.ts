@@ -8,6 +8,7 @@ import {
 } from "@/lib/constants/iuRules";
 import type { CourseRecord, CreditMode, GradeLetter } from "@/types/transcript";
 import type { PlannedCourseEntry } from "@/types/simulation";
+import { toSafeArray } from "@/lib/utils";
 
 export interface EffectiveCourse extends CourseRecord {
   isReplaced: boolean;
@@ -69,7 +70,7 @@ function getCourseWeight(course: Pick<CourseRecord, "uk" | "ects">, creditMode: 
  * - excludedFromGpa (ör. * ön ekli veya seçmeli değiştirme), PREP veya in_progress dersler AGNO'ya girmez.
  */
 export function resolveEffectiveCourses(courses: CourseRecord[]): EffectiveCourse[] {
-  const sorted = [...courses].sort((a, b) => a.termOrder - b.termOrder);
+  const sorted = [...toSafeArray(courses)].sort((a, b) => a.termOrder - b.termOrder);
   const effectiveByCode = new Map<string, number>(); // normalizedCode -> index in result
   const result: EffectiveCourse[] = [];
 
@@ -117,7 +118,8 @@ export function resolveEffectiveCourses(courses: CourseRecord[]): EffectiveCours
 }
 
 export function calculateGpa(courses: CourseRecord[], creditMode: CreditMode = "UK"): GpaSummary {
-  const effectiveCourses = resolveEffectiveCourses(courses);
+  const safeCourses = toSafeArray(courses);
+  const effectiveCourses = resolveEffectiveCourses(safeCourses);
 
   let weightedPointsSum = 0;
   let totalGpaWeight = 0;
@@ -133,7 +135,7 @@ export function calculateGpa(courses: CourseRecord[], creditMode: CreditMode = "
     { termOrder: number; pts: number; weight: number; uk: number; ects: number; count: number }
   >();
 
-  for (const course of courses) {
+  for (const course of safeCourses) {
     if (course.isPrep || course.progressStatus === "in_progress" || course.excludedFromGpa || course.electiveReplaced) {
       continue;
     }
@@ -252,14 +254,16 @@ export function simulateWithPlannedCourses(
   plannedCourses: PlannedCourseEntry[],
   creditMode: CreditMode = "UK",
 ): SimulationResult {
-  const baseline = calculateGpa(existingCourses, creditMode);
-  const maxOrder = existingCourses.reduce((m, c) => Math.max(m, c.termOrder), 0);
+  const safeExisting = toSafeArray(existingCourses);
+  const safePlanned = toSafeArray(plannedCourses);
+  const baseline = calculateGpa(safeExisting, creditMode);
+  const maxOrder = safeExisting.reduce((m, c) => Math.max(m, c.termOrder), 0);
 
   // Eğer simülasyon dersi transkriptte devam eden bir dersin karşılığıysa, çift kayıt olmasın
-  const gradedPlanned = plannedCourses.filter((p) => p.targetGrade !== null);
+  const gradedPlanned = safePlanned.filter((p) => p.targetGrade !== null);
   const simRecords = gradedPlanned.map((p) => plannedToCourseRecord(p, maxOrder + 100));
 
-  const projected = calculateGpa([...existingCourses, ...simRecords], creditMode);
+  const projected = calculateGpa([...safeExisting, ...simRecords], creditMode);
 
   let termPts = 0;
   let termWeight = 0;
@@ -281,12 +285,12 @@ export function simulateWithPlannedCourses(
   ];
 
   const scenarios: ScenarioRow[] = scenarioGrades.map(({ label, grade, pts }) => {
-    const hypothetical = plannedCourses.map((p) => ({
+    const hypothetical = safePlanned.map((p) => ({
       ...p,
       targetGrade: grade,
     }));
     const hypRecords = hypothetical.map((p) => plannedToCourseRecord(p, maxOrder + 100));
-    const hypSummary = calculateGpa([...existingCourses, ...hypRecords], creditMode);
+    const hypSummary = calculateGpa([...safeExisting, ...hypRecords], creditMode);
     return {
       label,
       averagePoints: pts,

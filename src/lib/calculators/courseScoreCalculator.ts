@@ -9,6 +9,7 @@ import {
 } from "@/lib/constants/iuRules";
 import type { GradeComponent, GradingSystem } from "@/types/simulation";
 import type { GradeLetter } from "@/types/transcript";
+import { toSafeArray } from "@/lib/utils";
 
 export interface CourseScoreResult {
   weightsValid: boolean;
@@ -64,11 +65,12 @@ export function calculateCourseScore(
   finalMinScore: number = DEFAULT_FINAL_MIN_SCORE,
   targetHbnForRequiredFinal: number = 60,
 ): CourseScoreResult {
-  const totalWeight = round2(components.reduce((sum, c) => sum + (Number.isFinite(c.weight) ? c.weight : 0), 0));
+  const safeComponents = toSafeArray(components);
+  const totalWeight = round2(safeComponents.reduce((sum, c) => sum + (Number.isFinite(c.weight) ? c.weight : 0), 0));
   const weightsValid = Math.abs(totalWeight - 100) < 0.01;
   const weightError = weightsValid ? null : `Ağırlıklar toplamı %100 olmalıdır (şu an %${totalWeight}).`;
 
-  const finalComp = components.find((c) => c.isFinal);
+  const finalComp = safeComponents.find((c) => c.isFinal);
   let finalWeightNotice: string | null = null;
   if (finalComp && (finalComp.weight < FINAL_WEIGHT_MIN || finalComp.weight > FINAL_WEIGHT_MAX)) {
     finalWeightNotice = `Yönetmelik Madde 20(4): bitirme/bütünleme sınavı katkısı genellikle %${FINAL_WEIGHT_MIN}–%${FINAL_WEIGHT_MAX} arasındadır.`;
@@ -78,7 +80,7 @@ export function calculateCourseScore(
   const failedFinalThreshold = finalScore !== null && finalScore < finalMinScore;
 
   // Tüm bileşenler girilmişse HBN hesapla
-  const allEntered = components.length > 0 && components.every((c) => c.score !== null && Number.isFinite(c.score));
+  const allEntered = safeComponents.length > 0 && safeComponents.every((c) => c.score !== null && Number.isFinite(c.score));
 
   let hbn: number | null = null;
   let roundedHbn: number | null = null;
@@ -87,7 +89,7 @@ export function calculateCourseScore(
   let reason: string | null = null;
 
   if (weightsValid && allEntered) {
-    const weightedSum = components.reduce((sum, c) => sum + ((c.score ?? 0) * c.weight) / 100, 0);
+    const weightedSum = safeComponents.reduce((sum, c) => sum + ((c.score ?? 0) * c.weight) / 100, 0);
     hbn = round2(weightedSum);
     roundedHbn = roundHalfUp(weightedSum);
 
@@ -125,7 +127,7 @@ export function calculateCourseScore(
   let requiredFinalPossible = true;
 
   if (weightsValid && finalComp && finalComp.weight > 0 && finalScore === null) {
-    const nonFinal = components.filter((c) => !c.isFinal);
+    const nonFinal = safeComponents.filter((c) => !c.isFinal);
     const nonFinalReady = nonFinal.length > 0 && nonFinal.every((c) => c.score !== null && Number.isFinite(c.score));
     if (nonFinalReady) {
       const currentContribution = nonFinal.reduce((sum, c) => sum + ((c.score ?? 0) * c.weight) / 100, 0);

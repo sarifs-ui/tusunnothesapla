@@ -2,6 +2,7 @@ import { isPassGrade, normalizeCourseCode, round2 } from "@/lib/constants/iuRule
 import type { CurriculumCourse } from "@/types/curriculum";
 import type { CourseRecord, TranscriptData } from "@/types/transcript";
 import { resolveEffectiveCourses } from "./gpaCalculator";
+import { toSafeArray } from "@/lib/utils";
 
 export interface CoursePlannerOptions {
   fromSemester: number;
@@ -25,7 +26,7 @@ export interface PlannerResult {
 export function inferUpcomingStartSemester(transcript: TranscriptData): number {
   const completedRegularTerms = new Set<string>();
 
-  for (const c of transcript.courses) {
+  for (const c of toSafeArray(transcript?.courses)) {
     if (c.isPrep) continue;
     if (c.progressStatus === "in_progress") continue;
     if (c.termType === "Güz" || c.termType === "Bahar") {
@@ -72,16 +73,16 @@ export function buildEnglishCourseOptions(
   const toSemester = Math.max(fromSemester, Math.min(8, options.toSemester ?? 8));
   const prefix = options.codePrefix ? normalizeCourseCode(options.codePrefix) : null;
 
-  const effective = resolveEffectiveCourses(existingCourses);
+  const effective = resolveEffectiveCourses(toSafeArray(existingCourses));
   const takenCodes = new Set<string>();
-  for (const c of effective) {
+  for (const c of toSafeArray(effective)) {
     if (c.isPrep || c.isReplaced || c.electiveReplaced) continue;
     if (isPassGrade(c.effectiveGrade) || c.progressStatus === "in_progress") {
       takenCodes.add(c.normalizedCode || normalizeCourseCode(c.code));
     }
   }
 
-  const upcomingEnglish = curriculumCourses
+  const upcomingEnglish = toSafeArray(curriculumCourses)
     .filter((c) => {
       if (c.semester < fromSemester || c.semester > toSemester) return false;
       if (c.language !== "EN") return false;

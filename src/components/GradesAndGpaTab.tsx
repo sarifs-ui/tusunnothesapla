@@ -22,6 +22,7 @@ import {
 import type { CurriculumCourse, CurriculumData } from "@/types/curriculum";
 import type { CourseLanguage, CourseRecord, CreditMode, GradeLetter } from "@/types/transcript";
 import type { GradeComponent, GradingSystem, PlannedCourseEntry } from "@/types/simulation";
+import { toSafeArray } from "@/lib/utils";
 
 interface GradesAndGpaTabProps {
   existingCourses: CourseRecord[];
@@ -67,7 +68,7 @@ export function GradesAndGpaTab({
 
   const takenCodes = useMemo(() => {
     const s = new Set<string>();
-    for (const c of existingCourses) {
+    for (const c of toSafeArray(existingCourses)) {
       if (!c.isPrep && c.progressStatus !== "in_progress" && isPassGrade(c.grade)) {
         s.add(c.normalizedCode || normalizeCourseCode(c.code));
       }

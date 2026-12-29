@@ -11,9 +11,20 @@ export function loadPersistedState(): PersistedUserState | null {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return null;
-    const parsed = JSON.parse(raw) as PersistedUserState;
+    const parsed = JSON.parse(raw) as Partial<PersistedUserState>;
     if (!parsed || parsed.version !== 1) return null;
-    return parsed;
+    return {
+      version: 1,
+      plannedCourses: Array.isArray(parsed.plannedCourses) ? parsed.plannedCourses : [],
+      overrides:
+        parsed.overrides && typeof parsed.overrides === "object" && !Array.isArray(parsed.overrides)
+          ? parsed.overrides
+          : {},
+      creditModeOverride: parsed.creditModeOverride,
+      entryCohort: parsed.entryCohort,
+      excludePoolEnglishAsTurkish: Boolean(parsed.excludePoolEnglishAsTurkish),
+      excludeCommonUniversityCourses: Boolean(parsed.excludeCommonUniversityCourses),
+    };
   } catch {
     return null;
   }

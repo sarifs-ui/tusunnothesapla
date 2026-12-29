@@ -6,6 +6,7 @@ import {
   normalizeCourseCode,
 } from "@/lib/constants/iuRules";
 import type { CurriculumCourse } from "@/types/curriculum";
+import { toSafeArray } from "@/lib/utils";
 import type {
   CourseLanguage,
   CourseRecord,
@@ -55,7 +56,7 @@ function parseGrade(raw: string): GradeLetter | null {
 }
 
 function groupIntoLines(items: PositionedToken[], yTolerance = 3.2): PositionedToken[][] {
-  const sorted = [...items].sort((a, b) => a.top - b.top || a.x0 - b.x0);
+  const sorted = [...toSafeArray(items)].sort((a, b) => a.top - b.top || a.x0 - b.x0);
   const lines: PositionedToken[][] = [];
 
   for (const tok of sorted) {
@@ -204,8 +205,8 @@ function parseEdevletTranscript(
   let lastCourse: CourseRecord | null = null;
   let idSeq = 1;
 
-  for (const page of pages) {
-    const lines = groupIntoLines(page.items, 3.0);
+  for (const page of toSafeArray(pages)) {
+    const lines = groupIntoLines(toSafeArray(page?.items), 3.0);
 
     for (let li = 0; li < lines.length; li++) {
       const line = lines[li];
@@ -483,13 +484,15 @@ function parseOysTranscript(
   let prepCourseCount = 0;
   let idSeq = 1;
 
-  for (const page of pages) {
+  for (const page of toSafeArray(pages)) {
+    const pageItems = toSafeArray(page?.items);
+    const pageIcons = toSafeArray(page?.icons);
     // ÖYS yazdırma şablonunda sol kenardaki "Not Kartı" başlığı (x0 < 52, "Kartı" x0 ~ 63)
     // ders satırıyla aynı y koordinatına düşebiliyor; ayrıca sağ kenarda 4 haneli hex kod yer alıyor.
-    const notHeaderTops = page.items
+    const notHeaderTops = pageItems
       .filter((t) => t.x0 < 52 && /^Not$/i.test(t.text.trim()) && t.top >= 75 && t.top <= 105)
       .map((t) => t.top);
-    const cleanedItems = page.items.filter((tok) => {
+    const cleanedItems = pageItems.filter((tok) => {
       const txt = tok.text.trim();
       if (tok.x0 < 52 && /^Not$/i.test(txt) && tok.top >= 75 && tok.top <= 105) {
         return false;
@@ -507,7 +510,7 @@ function parseOysTranscript(
       return true;
     });
     const lines = groupIntoLines(cleanedItems, 3.5);
-    const latestIcons: PositionedIcon[] = page.icons.filter((ic) => ic.codePoint === LATEST_ICON_CP);
+    const latestIcons: PositionedIcon[] = pageIcons.filter((ic) => ic.codePoint === LATEST_ICON_CP);
 
     // Bir dönem bloğu içindeki çapa satırları ve ders adı parçalarını topla
     interface OysPendingTerm {
@@ -537,8 +540,8 @@ function parseOysTranscript(
       }
 
       // Her ders adı parçasını dikey merkezine en yakın çapa satırına ata
-      const assignedNames: string[][] = anchors.map((a) => [...a.inlineName]);
-      for (const frag of nameFragments) {
+      const assignedNames: string[][] = anchors.map((a) => [...toSafeArray(a.inlineName)]);
+      for (const frag of toSafeArray(nameFragments)) {
         let bestIdx = 0;
         let bestDist = Infinity;
         for (let i = 0; i < anchors.length; i++) {
@@ -605,7 +608,7 @@ function parseOysTranscript(
       pending = null;
     };
 
-    for (const line of lines) {
+    for (const line of toSafeArray(lines)) {
       const text = lineText(line);
       if (!text) continue;
 
@@ -692,7 +695,7 @@ function parseOysTranscript(
         const ectsToks: string[] = [];
         const statusToks: string[] = [];
 
-        for (const tok of line) {
+        for (const tok of toSafeArray(line)) {
           const x = tok.x0;
           if (x < b.codeMax) codeToks.push(tok.text);
           else if (x < b.nameMax) nameToks.push(tok.text);
@@ -826,7 +829,8 @@ export function parseTranscriptPages(
   pages: ExtractedPage[],
   curriculumCourses: CurriculumCourse[] = [],
 ): TranscriptData {
-  const format = detectFormat(pages);
+  const safePages = toSafeArray(pages);
+  const format = detectFormat(safePages);
   if (format === "unknown") {
     throw new Error(
       "Desteklenmeyen PDF formatı. Yalnızca e-Devlet/YÖK Not Döküm Belgesi ve İÜ ÖYS Not Kartı desteklenir.",
@@ -834,12 +838,12 @@ export function parseTranscriptPages(
   }
 
   const curriculumMap = new Map<string, CurriculumCourse>();
-  for (const c of curriculumCourses) {
+  for (const c of toSafeArray(curriculumCourses)) {
     curriculumMap.set(normalizeCourseCode(c.code), c);
   }
 
   if (format === "edevlet") {
-    return parseEdevletTranscript(pages, curriculumMap);
+    return parseEdevletTranscript(safePages, curriculumMap);
   }
-  return parseOysTranscript(pages, curriculumMap);
+  return parseOysTranscript(safePages, curriculumMap);
 }
