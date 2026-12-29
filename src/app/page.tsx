@@ -16,13 +16,12 @@ import { parseTranscriptPages } from "@/lib/parsers/transcriptParser";
 import { parseImportedCurriculum } from "@/lib/parsers/curriculumImporter";
 import { calculateGpa } from "@/lib/calculators/gpaCalculator";
 import { computeEnglishRatio } from "@/lib/calculators/englishRatioCalculator";
+import { inferUpcomingStartSemester } from "@/lib/calculators/coursePlanner";
 import { createDemoTranscript } from "@/lib/data/demoTranscript";
 import {
   DEFAULT_FINAL_MIN_SCORE,
   DEFAULT_FINAL_WEIGHT,
   DEFAULT_MIDTERM_WEIGHT,
-  isPassGrade,
-  normalizeCourseCode,
   round2,
 } from "@/lib/constants/iuRules";
 import {
@@ -36,21 +35,6 @@ import type { CourseManualOverride, PlannedCourseEntry } from "@/types/simulatio
 
 const OFFICIAL_MBG_CURRICULUM = officialMbgJson as unknown as CurriculumData;
 const DEMO_CURRICULUM = demoMbgJson as unknown as CurriculumData;
-
-function inferDefaultNextSemester(transcript: TranscriptData, curriculum: CurriculumData): number {
-  const passed = new Set(
-    transcript.courses
-      .filter((c) => !c.isPrep && c.progressStatus !== "in_progress" && isPassGrade(c.grade))
-      .map((c) => c.normalizedCode || normalizeCourseCode(c.code)),
-  );
-  for (let s = 1; s <= 8; s++) {
-    const hasPendingCompulsory = curriculum.courses.some(
-      (c) => c.semester === s && c.status === "Z" && !passed.has(normalizeCourseCode(c.code)),
-    );
-    if (hasPendingCompulsory) return s;
-  }
-  return 1;
-}
 
 function buildInitialPlannedFromTranscript(transcript: TranscriptData): PlannedCourseEntry[] {
   return transcript.courses
@@ -324,7 +308,7 @@ export default function HomePage() {
     );
   }
 
-  const defaultNextSemester = inferDefaultNextSemester(transcript, activeCurriculum);
+  const defaultNextSemester = inferUpcomingStartSemester(transcript);
 
   return (
     <div className="min-h-screen bg-[var(--bg)] text-[var(--text)]">

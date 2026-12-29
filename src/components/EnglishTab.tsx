@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
 import {
@@ -45,8 +45,13 @@ export function EnglishTab({
   onUpdateCourseOverride,
   defaultNextSemester,
 }: EnglishTabProps) {
-  const [selectedSemester, setSelectedSemester] = useState<number>(defaultNextSemester);
+  const [fromSemester, setFromSemester] = useState<number>(defaultNextSemester);
   const [checkedCodes, setCheckedCodes] = useState<Set<string>>(new Set());
+
+  useEffect(() => {
+    setFromSemester(defaultNextSemester);
+    setCheckedCodes(new Set());
+  }, [defaultNextSemester]);
 
   const activeRows = useMemo(
     () =>
@@ -61,15 +66,29 @@ export function EnglishTab({
     [courses],
   );
 
+  const plannerCodePrefix = useMemo(() => {
+    if (curriculum.courses.some((c) => normalizeCourseCode(c.code).startsWith("MOBG"))) {
+      return "MOBG";
+    }
+    if (curriculum.isDemo) {
+      return "ORNK";
+    }
+    return undefined;
+  }, [curriculum]);
+
   const planner = useMemo(
     () =>
       buildEnglishCourseOptions(
         curriculum.courses,
         courses,
-        selectedSemester,
         englishResult.remainingEnglishEcts,
+        {
+          fromSemester,
+          toSemester: 8,
+          codePrefix: plannerCodePrefix,
+        },
       ),
-    [curriculum.courses, courses, selectedSemester, englishResult.remainingEnglishEcts],
+    [curriculum.courses, courses, englishResult.remainingEnglishEcts, fromSemester, plannerCodePrefix],
   );
 
   const toggleChecked = (code: string) => {
@@ -125,9 +144,14 @@ export function EnglishTab({
               style={{ width: `${ectsBarPct}%` }}
             />
           </div>
-          <div className="mt-1 flex justify-between text-[11px] tabular-nums text-[var(--text-muted)]">
-            <span>Mevcut oran: %{formatTrNumber(englishResult.englishEctsRatio)}</span>
-            <span>Hedef baz: {englishResult.graduationEctsTarget} AKTS (%30)</span>
+          <div className="mt-1 flex flex-wrap justify-between gap-x-3 gap-y-0.5 text-[11px] tabular-nums">
+            <span className="font-medium text-[var(--text)]">
+              Alınan AKTS oranı: %{formatTrNumber(englishResult.englishEctsRatio)} (
+              {formatTrCompact(englishResult.englishEcts)} / {formatTrCompact(englishResult.totalEcts)} AKTS)
+            </span>
+            <span className="text-[var(--text-muted)]">
+              Hedef baz: {englishResult.graduationEctsTarget} AKTS (%30)
+            </span>
           </div>
         </div>
 
@@ -304,23 +328,25 @@ export function EnglishTab({
         </div>
       </section>
 
-      {/* Gelecek Dönem Ders Seçenekleri */}
+      {/* Gelecek Dönemler Ders Seçenekleri */}
       <section className="space-y-3 border-t border-[var(--border)] pt-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="text-sm font-semibold text-[var(--text)]">
-              Gelecek Dönem İngilizce Ders Seçenekleri
+              Gelecek Dönemler İngilizce Ders Seçenekleri
             </h2>
             <p className="text-xs tabular-nums text-[var(--text-muted)]">
               Eksik İngilizce AKTS:{" "}
               <strong className="text-[var(--text)]">
                 {formatTrCompact(englishResult.remainingEnglishEcts)}
-              </strong>
+              </strong>{" "}
+              · Kapsam: {fromSemester === 8 ? "8. Yarıyıl" : `${fromSemester}.–8. Yarıyıl`}
+              {plannerCodePrefix ? ` · Yalnızca ${plannerCodePrefix} kodlu dersler` : ""}
               {selectedPlanned.length > 0 && (
                 <>
                   {" "}
                   · Seçili: +{formatTrCompact(selectedEcts)} AKTS → {formatTrCompact(projectedEnEcts)} /{" "}
-                  {englishResult.targetEnglishEcts} (%{formatTrNumber(projectedRatio)})
+                  {englishResult.targetEnglishEcts} (alınan oran %{formatTrNumber(projectedRatio)})
                 </>
               )}
             </p>
@@ -328,17 +354,17 @@ export function EnglishTab({
 
           <div className="flex items-center gap-2">
             <select
-              aria-label="Yarıyıl seç"
-              value={selectedSemester}
+              aria-label="Başlangıç yarıyılı seç"
+              value={fromSemester}
               onChange={(e) => {
-                setSelectedSemester(Number(e.target.value));
+                setFromSemester(Number(e.target.value));
                 setCheckedCodes(new Set());
               }}
               className="h-8 rounded border border-[var(--border)] bg-[var(--surface)] px-2 text-xs text-[var(--text)]"
             >
               {[1, 2, 3, 4, 5, 6, 7, 8].map((s) => (
                 <option key={s} value={s}>
-                  {s}. Yarıyıl ({s % 2 === 1 ? "Güz" : "Bahar"})
+                  {s === 8 ? "8. Yarıyıl (Bahar)" : `${s}. Yarıyıl ve sonrası`}
                 </option>
               ))}
             </select>
@@ -358,10 +384,11 @@ export function EnglishTab({
         </div>
 
         <div className="overflow-x-auto rounded border border-[var(--border)] bg-[var(--surface)]">
-          <table className="w-full min-w-[640px] text-left text-xs">
+          <table className="w-full min-w-[680px] text-left text-xs">
             <thead className="border-b border-[var(--border)] bg-[var(--surface-muted)] text-[var(--text-muted)]">
               <tr>
                 <th className="w-9 px-3 py-2">Seç</th>
+                <th className="px-3 py-2 font-medium">Yarıyıl</th>
                 <th className="px-3 py-2 font-medium">Kod</th>
                 <th className="px-3 py-2 font-medium">Ders Adı</th>
                 <th className="px-3 py-2 font-medium">Statü / Grup</th>
@@ -372,13 +399,13 @@ export function EnglishTab({
             <tbody className="divide-y divide-[var(--border)]">
               {planner.availableEnglishCourses.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="px-3 py-5 text-center text-[var(--text-muted)]">
-                    Bu yarıyılda henüz başarılmamış uygun İngilizce ders bulunamadı.
+                  <td colSpan={7} className="px-3 py-5 text-center text-[var(--text-muted)]">
+                    Seçili dönemlerden itibaren henüz alınmamış uygun İngilizce ders bulunamadı.
                   </td>
                 </tr>
               ) : (
                 planner.availableEnglishCourses.map((c) => (
-                  <tr key={c.code} className="hover:bg-[var(--surface-muted)]">
+                  <tr key={`${c.semester}-${c.code}`} className="hover:bg-[var(--surface-muted)]">
                     <td className="px-3 py-2">
                       <input
                         type="checkbox"
@@ -386,6 +413,9 @@ export function EnglishTab({
                         onChange={() => toggleChecked(c.code)}
                         className="h-3.5 w-3.5 accent-[var(--accent)]"
                       />
+                    </td>
+                    <td className="whitespace-nowrap px-3 py-2 tabular-nums text-[var(--text-muted)]">
+                      {c.semester}. Yarıyıl ({c.termType})
                     </td>
                     <td className="whitespace-nowrap px-3 py-2 font-mono text-[11px] text-[var(--text)]">
                       {c.code}

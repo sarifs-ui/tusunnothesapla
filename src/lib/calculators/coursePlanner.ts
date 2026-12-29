@@ -1,7 +1,13 @@
 import { isPassGrade, normalizeCourseCode, round2 } from "@/lib/constants/iuRules";
 import type { CurriculumCourse } from "@/types/curriculum";
-import type { CourseRecord } from "@/types/transcript";
+import type { CourseRecord, TranscriptData } from "@/types/transcript";
 import { resolveEffectiveCourses } from "./gpaCalculator";
+
+export interface CoursePlannerOptions {
+  fromSemester: number;
+  toSemester?: number;
+  codePrefix?: string;
+}
 
 export interface PlannerResult {
   availableEnglishCourses: CurriculumCourse[];
@@ -12,34 +18,91 @@ export interface PlannerResult {
 }
 
 /**
- * Önündeki yarıyıl için henüz başarılmamış İngilizce zorunlu, seçmeli ve
- * alınabilir havuz derslerini kurala dayalı olarak listeler.
+ * Transkriptteki tamamlanmış normal dönem (Güz/Bahar) sayısından öğrencinin
+ * önündeki ilk yarıyılı (1..8) çıkarır.
+ * Örn: 3. sınıfı bitirmiş (6 dönem tamamlamış) öğrenci için 7 döner.
+ */
+export function inferUpcomingStartSemester(transcript: TranscriptData): number {
+  const completedRegularTerms = new Set<string>();
+
+  for (const c of transcript.courses) {
+    if (c.isPrep) continue;
+    if (c.progressStatus === "in_progress") continue;
+    if (c.termType === "Güz" || c.termType === "Bahar") {
+      completedRegularTerms.add(c.term);
+    }
+  }
+
+  if (completedRegularTerms.size > 0) {
+    return Math.min(8, completedRegularTerms.size + 1);
+  }
+
+  const classAndTerm = transcript.metadata.classAndTerm ?? "";
+  const termMatch = classAndTerm.match(/(\d+)\.\s*(?:Dönem|Yarıyıl)/i);
+  if (termMatch) {
+    const parsed = Number(termMatch[1]);
+    if (Number.isFinite(parsed) && parsed >= 1) {
+      return Math.min(8, parsed);
+    }
+  }
+
+  const classMatch = classAndTerm.match(/(\d+)\.\s*Sınıf/i);
+  if (classMatch) {
+    const cls = Number(classMatch[1]);
+    if (Number.isFinite(cls) && cls >= 1) {
+      return Math.min(8, (cls - 1) * 2 + 1);
+    }
+  }
+
+  return 1;
+}
+
+/**
+ * Önündeki tüm dönemler (fromSemester..toSemester) için henüz alınmamış/başarılmamış
+ * İngilizce zorunlu ve seçmeli dersleri kurala dayalı olarak listeler.
  * Yorum veya AI tavsiyesi içermez.
  */
 export function buildEnglishCourseOptions(
   curriculumCourses: CurriculumCourse[],
   existingCourses: CourseRecord[],
-  semester: number,
   remainingEnglishEcts: number,
+  options: CoursePlannerOptions,
 ): PlannerResult {
+  const fromSemester = Math.max(1, Math.min(8, options.fromSemester));
+  const toSemester = Math.max(fromSemester, Math.min(8, options.toSemester ?? 8));
+  const prefix = options.codePrefix ? normalizeCourseCode(options.codePrefix) : null;
+
   const effective = resolveEffectiveCourses(existingCourses);
-  const passedCodes = new Set<string>();
+  const takenCodes = new Set<string>();
   for (const c of effective) {
-    if (!c.isPrep && !c.isReplaced && !c.electiveReplaced && isPassGrade(c.effectiveGrade)) {
-      passedCodes.add(c.normalizedCode || normalizeCourseCode(c.code));
+    if (c.isPrep || c.isReplaced || c.electiveReplaced) continue;
+    if (isPassGrade(c.effectiveGrade) || c.progressStatus === "in_progress") {
+      takenCodes.add(c.normalizedCode || normalizeCourseCode(c.code));
     }
   }
 
-  const semesterEnglish = curriculumCourses.filter(
-    (c) => c.semester === semester && c.language === "EN" && !passedCodes.has(normalizeCourseCode(c.code)),
-  );
+  const upcomingEnglish = curriculumCourses
+    .filter((c) => {
+      if (c.semester < fromSemester || c.semester > toSemester) return false;
+      if (c.language !== "EN") return false;
+      const normCode = normalizeCourseCode(c.code);
+      if (prefix && !normCode.startsWith(prefix)) return false;
+      if (takenCodes.has(normCode)) return false;
+      return true;
+    })
+    .sort((a, b) => {
+      if (a.semester !== b.semester) return a.semester - b.semester;
+      if (a.status !== b.status) return a.status === "Z" ? -1 : 1;
+      if (a.ects !== b.ects) return b.ects - a.ects;
+      return a.code.localeCompare(b.code);
+    });
 
-  const availableEnglishCourses = semesterEnglish.filter((c) => !c.excludedForMbg);
-  const excludedCourses = semesterEnglish.filter((c) => Boolean(c.excludedForMbg));
+  const availableEnglishCourses = upcomingEnglish.filter((c) => !c.excludedForMbg);
+  const excludedCourses = upcomingEnglish.filter((c) => Boolean(c.excludedForMbg));
 
   // Deterministik örnek kombinasyon:
-  // 1) Önce alınmamış zorunlu İngilizce dersler
-  // 2) Kalan ihtiyaç varsa, bölüm seçmeli -> uygun havuz sırasıyla en az fazla AKTS bırakan alt küme
+  // 1) Önce gelecek dönemlerdeki zorunlu İngilizce dersler
+  // 2) Kalan ihtiyaç varsa, seçmelilerden en az fazla AKTS bırakan alt küme
   const suggestedCombination: CurriculumCourse[] = [];
   let sum = 0;
 
@@ -56,14 +119,14 @@ export function buildEnglishCourseOptions(
         .filter((c) => c.status === "S")
         .sort((a, b) => {
           if (a.isPoolCourse !== b.isPoolCourse) return a.isPoolCourse ? 1 : -1;
+          if (a.semester !== b.semester) return a.semester - b.semester;
           return b.ects - a.ects || a.code.localeCompare(b.code);
         });
 
       const needed = target - sum;
-      // Küçük listelerde (tipik <= 12 ders) en az aşım yapan kombinasyonu bul
       let bestSubset: CurriculumCourse[] | null = null;
       let bestSum = Infinity;
-      const limit = Math.min(electives.length, 14);
+      const limit = Math.min(electives.length, 16);
       const pool = electives.slice(0, limit);
 
       const totalMasks = 1 << pool.length;
@@ -86,7 +149,6 @@ export function buildEnglishCourseOptions(
         suggestedCombination.push(...bestSubset);
         sum += bestSum;
       } else {
-        // Hedefi tek yarıyılda kapatamıyorsa mevcut tüm uygun seçmelileri göster
         for (const c of electives) {
           suggestedCombination.push(c);
           sum += c.ects;

@@ -67,9 +67,11 @@ export function SummaryStrip({
             }`}
           >
             {formatTrCompact(englishResult.englishEcts)} / {englishResult.targetEnglishEcts}
-            <span className="ml-1.5 text-xs font-normal text-[var(--text-muted)]">
-              %{formatTrNumber(englishResult.englishEctsRatio)}
-            </span>
+            <span className="ml-1.5 text-xs font-normal text-[var(--text-muted)]">hedef</span>
+          </div>
+          <div className="mt-0.5 text-[11px] tabular-nums text-[var(--text-muted)]">
+            Alınan: {formatTrCompact(englishResult.englishEcts)} / {formatTrCompact(englishResult.totalEcts)} (%
+            {formatTrNumber(englishResult.englishEctsRatio)})
           </div>
         </div>
 
